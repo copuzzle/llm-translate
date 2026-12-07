@@ -1,0 +1,36 @@
+{
+  "measured": "2026-12-07",
+  "hardware": "Apple M2 Pro / 32GB unified",
+  "llama_cpp": "b12803",
+  "caveat": "physical footprint from vmmap; old binary does not offload to Metal for Hy-MT3/Qwen3 (IOAccelerator ~5MB), so memory numbers are unreliable for those models and inference is CPU-bound.",
+  "models": [
+    {
+      "model": "HY-MT1.5-1.8B (old)",
+      "file_mb": 1133.1,
+      "rss_mb": 2591.5,
+      "footprint_mb": 2867.2,
+      "note": "10 slots x 4096 ctx KV cache inflates footprint"
+    },
+    {
+      "model": "Hy-MT3-7B",
+      "file_mb": 5145.5,
+      "rss_mb": 1063.9,
+      "footprint_mb": 1638.4,
+      "note": "anomalous: footprint < file size (old llama.cpp b12803 mis-handles new arch)"
+    },
+    {
+      "model": "Hy-MT3-1.8B",
+      "file_mb": 1348.4,
+      "rss_mb": 632.5,
+      "footprint_mb": 586.8,
+      "note": "anomalous: footprint < file size (same cause)"
+    },
+    {
+      "model": "Qwen3-8B (judge)",
+      "file_mb": 5027.8,
+      "rss_mb": 1176.5,
+      "footprint_mb": 3174.4,
+      "note": "partially paged out; peak 3.28GB"
+    }
+  ]
+}

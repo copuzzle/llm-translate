@@ -1,0 +1,209 @@
+Chapter 1. Introduction	第1章　导论
+What Is an Agent?	什么是智能体？
+What Is Evaluation?	什么是评估？
+Evaluation Throughout the Lifecycle of an LLM	大模型全生命周期中的评估
+Pretraining	预训练
+Post-training	后训练
+Application	应用
+Evaluation in Applications	应用层面的评估
+The Three Gulfs of LLM Application Development	大模型应用开发中的三种鸿沟
+The Gulf of Comprehension (Between the Developer and Data)	理解鸿沟：开发者与数据之间
+The Gulf of Specification (Between the Developer and the LLM Agent)	规范鸿沟：开发者与大模型智能体之间
+The Gulf of Generalization (Between the Data and the LLM Agent)	泛化鸿沟：数据与大模型智能体之间
+Applying the Three Gulfs to Other Domains	将三种鸿沟框架应用于其他领域
+Why LLM Agent Evaluation Is Challenging	为什么评估大模型智能体充满挑战
+The LLM Evaluation Lifecycle: Bridging the Gulfs with Evaluation	大模型评估生命周期：通过评估跨越鸿沟
+Analyze	分析
+Measure	测量
+Improve	改进
+Putting It Together	整合实践
+Chapter 2. LLMs and Evaluation Basics	第2章　大模型与评估基础
+Components of LLM Agents	大模型智能体的组成部分
+Single LLM Call	单次大模型调用
+Conversations	对话
+Retrieval	检索
+Tools	工具
+Agent Loops	智能体循环
+Fundamentals of Prompting	提示词基础
+Prompts for Single LLM Calls	单次大模型调用的提示词
+Retrieval Fundamentals	检索基础
+Tools and Agents	工具与智能体
+Evaluation Setups	评估设置
+Absolute Evaluation	绝对评估
+Comparative Evaluation	比较评估
+Chapter 3. Error Analysis	第3章　错误分析
+Establishing Terminology	明确术语
+Creating a Starting Dataset of Traces	建立初始执行轨迹数据集
+Defining Dimensions	定义维度
+Generating Tuples and Queries	生成维度组合与查询
+Open Coding: Reading and Labeling Traces	开放编码：阅读与标注执行轨迹
+Axial Coding: Structuring Failure Modes	轴心编码：构建失败模式分类
+Labeling Traces with Structured Failure Modes	按结构化失败模式标注执行轨迹
+Iteration and Refinement	迭代与改进
+A Note on Exhaustive Labeling	关于穷尽式标注的说明
+Common Pitfalls	常见陷阱
+Chapter 4. Collaborative Evaluation Practices	第4章　协作评估实践
+When a Single Expert Is Enough	何时一位专家就足够
+A Collaborative Annotation Workflow	协作标注流程
+Measuring Inter-Annotator Agreement	衡量标注者之间的一致性
+Percent Agreement: Simple but Misleading	一致率：简单却可能误导
+Cohen's Kappa: Adjusting for Chance	Cohen's Kappa：校正偶然一致
+Interpreting Kappa Scores	解读 Kappa 分数
+Python Implementation	Python 实现
+When to Use Other Metrics	何时使用其他指标
+More than two annotators	标注者超过两人
+Ordinal ratings	有序等级评分
+Missing data	数据缺失
+Cohen's Kappa and LLM-as-Judge Evaluators	Cohen's Kappa 与大模型评委
+Facilitating Alignment Sessions	组织评判标准对齐会议
+Preparing for the Session	会前准备
+Running the Session	开展会议
+Techniques for Improving the Rubric	改进评判标准的方法
+What to Avoid	应避免的做法
+Escalation	升级处理分歧
+Save Everything	保存全部材料
+Skipping Independent Annotation	跳过独立标注
+Starting with a Vague Rubric	以模糊的评判标准开始
+Using Only Percent Agreement	只使用一致率
+Ignoring Temporal Drift	忽视随时间发生的漂移
+Synthetic-Annotator Collusion	合成标注者之间的共谋
+Focusing on Past Labels Instead of Future Consistency	只关注过去的标签，忽略未来的一致性
+Chapter 5. Implementing Automated Evaluators	第5章　实现自动评估器
+Defining the Right Metrics (What to Measure)	定义恰当的指标：测量什么
+Implementing Metrics (How to Measure)	实现评估指标：如何测量
+Writing LLM-as-Judge Prompts	编写大模型评委提示词
+Data Splits for Designing and Validating LLM-as-Judge	设计和验证大模型评委的数据划分
+Iterative Prompt Refinement for the LLM-as-Judge	迭代改进大模型评委的提示词
+When to Stop Refining	何时停止改进
+If Alignment Stalls	当评委与人工判断的对齐陷入停滞
+Estimating True Success Rates with Imperfect Judges	利用不完美的评委估计真实成功率
+Step 1: Measure Judge Accuracy	步骤1：测量评委准确性
+Step 2: Observe Raw Success Rate	步骤2：观察原始成功率
+Step 3: Correct the Observed Success Rate	步骤3：校正观察到的成功率
+Step 4: Quantify Uncertainty with a Bootstrap	步骤4：通过 Bootstrap 量化不确定性
+Estimating Success Rates with LLM-as-Judge	利用大模型评委估计成功率
+Python Code for Estimating Success Rates	估计成功率的 Python 代码
+Using Confidence Intervals to Make Shipping Decisions	利用置信区间决定是否发布
+Optional: Group-wise Metrics for Evaluating Multiple Outputs	可选：评估多个输出的分组指标
+Chapter 6. Evaluating Multi-Turn Conversations	第6章　评估多轮对话
+Evaluating at Different Levels	在不同层面开展评估
+Session Level	会话层面
+Turn Level	轮次层面
+Conversational Coherence and Memory	对话连贯性与记忆
+Practical Strategies for Multi-Turn Evaluation	多轮评估的实用策略
+Collecting Traces	采集执行轨迹
+Isolating Failures	隔离失败原因
+Operationalizing Session-Level Success	将会话成功标准具体化
+User Simulators for Generating Test Conversations	利用用户模拟器生成测试对话
+Stratifying by Conversation Length	按对话长度分层
+Perturbation Testing	扰动测试
+Automated Evaluation of Multi-Turn Traces	自动评估多轮执行轨迹
+Chapter 7. Evaluating Retrieval-Augmented Generation	第7章　评估检索增强生成
+Overview	概述
+Synthetically Generating Query-Answer Pairs	合成查询与答案对
+Creating Harder Synthetic Queries	构造更难的合成查询
+Filtering Synthetic Questions	筛选合成问题
+Metrics for Retrieval Quality	检索质量指标
+Precision@k and Recall@k	Precision@k 与 Recall@k
+Mean Reciprocal Rank	平均倒数排名（MRR）
+Normalized Discounted Cumulative Gain (NDCG@k)	归一化折损累计增益（NDCG@k）
+Evaluating and Optimizing Chunking Strategies	评估和优化分块策略
+Tuning Chunk Size and Overlap	调整片段大小与重叠范围
+Other Chunking Approaches	其他分块方法
+Evaluating Generation Quality	评估生成质量
+Chapter 8. Evaluating Tool Use and Complex Agents	第8章　评估工具使用与复杂智能体
+What Are Tools and Why Do LLMs Use Them?	什么是工具，大模型为什么使用工具？
+The Spectrum of Agency	自主程度的范围
+Evaluating Tool Calls	评估工具调用
+Stage 1: Tool Selection	阶段1：工具选择
+Stage 2: Argument Generation	阶段2：参数生成
+Stage 3: Tool Execution	阶段3：工具执行
+Stage 4: Output Handling	阶段4：输出处理
+Why Evaluate Each Stage Separately	为什么要分别评估各个阶段
+Debugging Multi-Step Traces	调试多步骤执行轨迹
+Traceability	可追溯性
+From Traces to Systemic Patterns	从执行轨迹中发现系统性规律
+The Transition Failure Heatmap	状态转移失败热力图
+Investigating Hotspots	调查失败热点
+Evolving the Heatmap over Time	持续更新热力图
+Handling Complex Input Data	处理复杂输入数据
+Images	图像
+Long Documents	长文档
+PDF Documents	PDF 文档
+Adversarial and Security Evaluation	对抗与安全评估
+Chapter 9. Continuous Integration and Deployment for LLM Agents	第9章　大模型智能体的持续集成与部署
+CI: Building a Safety Net Against Regressions	CI：建立防止回归的安全网
+Common Mistakes with CI	CI 中的常见错误
+Revisiting Prompts When Models Improve	模型改进后重新审视提示词
+CD and Online Monitoring	CD 与在线监控
+Observability	可观测性
+Running Automated Evaluators in Production	在生产环境中运行自动评估器
+Guardrails	护栏
+Judge Drift	评委漂移
+The Continuous Improvement Flywheel	持续改进飞轮
+Chapter 10. Interfaces for Human Review	第10章　人工审查界面
+The Case for Custom Review Interfaces	为什么需要定制审查界面
+Essential Interface Elements	基本界面元素
+Features That Improve Review Speed and Quality	提高审查速度与质量的功能
+Case Study: EvalGen	案例研究：EvalGen
+Selecting Traces for Human Review	选择供人工审查的执行轨迹
+Random Sampling	随机抽样
+Uncertainty Sampling	不确定性抽样
+Failure-Driven Sampling	失败驱动抽样
+Navigating Trace Groups and Discovering Patterns	浏览轨迹组并发现规律
+Clustering	聚类
+Search and Similarity Tools	搜索与相似性工具
+Integrating Human Review into Engineering Workflows	将人工审查融入工程流程
+Example Walkthrough: Reviewing Real Estate Assistant Emails	示例详解：审查房产助手生成的邮件
+Starting with a Spreadsheet	从电子表格开始
+A Simple Custom UI	简单的定制界面
+An Advanced Review Interface	高级审查界面
+Case Study: DocWrangler for Prompt Refinement	案例研究：利用 DocWrangler 改进提示词
+Chapter 11. Data Analysis for Traces	第11章　执行轨迹的数据分析
+EDA and Clustering to Surface Hypotheses	利用探索性数据分析和聚类提出假设
+Beyond Clustering	聚类以外的方法
+From Clusters to Confirmed Hypotheses	从聚类结果到经验证的假设
+Semantic Search to Find Related Traces	利用语义搜索查找相关执行轨迹
+Using AI Coding Assistants	使用 AI 编程助手
+Chapter 12. Improving LLM Agents	第12章　改进大模型智能体
+Accuracy Optimization	准确性优化
+Low Effort: Prompt Refinement	低投入：改进提示词
+Medium Effort: Changing How the Agent Works	中等投入：改变智能体的工作方式
+High Effort: Model-Level Changes	高投入：模型层面的改动
+Cost Optimization	成本优化
+Match Model Size to Task Complexity	使模型规模与任务复杂度匹配
+Cut Token Usage	减少 token 用量
+Make Prompts Cache-Friendly	让提示词便于缓存
+Batching	批处理
+Distillation	蒸馏
+Model Cascades	模型级联
+Estimating Confidence	估计置信度
+Approach 1: Logprobs for classification tasks	方法1：分类任务中的对数概率
+Approach 2: Verbalized confidence for open-ended tasks (use with caution)	方法2：开放任务中的语言表达置信度（谨慎使用）
+Tuning the cascade threshold	调整级联阈值
+Offline Calibration for a Model Cascade	模型级联的离线校准
+Routing	路由
+Closing: The Lifecycle Continues	结语：生命周期持续运转
+Choosing an Improvement Strategy	选择改进策略
+Next Steps	下一步
+Preface	前言
+Bibliography	参考文献
+Index	索引
+About the Authors	关于作者
+Colophon	版本说明
+Part I. Foundations	第一部分　基础
+Part II. The Analyze Phase	第二部分　分析阶段
+Part III. The Measure Phase	第三部分　测量阶段
+Part IV. Production and Improvement	第四部分　生产与改进
+Evals for AI Engineers	AI 工程师的评估实践
+Systematically Measuring and Improving AI Applications	系统衡量与改进 AI 应用
+Note	说明
+Tip	提示
+Warning	警告
+Caution	注意
+Pass	通过
+Fail	失败
+Precision	精确率
+Recall	召回率
+Analyze-Measure-Improve	分析—测量—改进
+The Three Gulfs	三种鸿沟

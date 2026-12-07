@@ -1,0 +1,304 @@
+{
+  "thread": {
+    "id": "01a217f0-ec02-7121-9a6a-f7b1445e4cc3",
+    "kind": "codex",
+    "hostId": "local",
+    "title": "推荐建筑与室内设计入门书 (2)",
+    "preview": "我想学习建筑，室内装修设计相关的知识，主要是关于设计师是如何思想设计和实现设计的，就像一个架构师如何思考软件的设计一样，有什么书推荐，主要看现代化、普通人相关的设计。",
+    "status": {
+      "type": "idle"
+    },
+    "cwd": "/Users/finn/Documents/daijioupu",
+    "createdAt": 1795697998,
+    "updatedAt": 1795798709
+  },
+  "capturedAt": "2026-12-01",
+  "commands": [
+    {
+      "command": "/bin/zsh -lc \"wc -w /tmp/lawson-finn.txt; ls -la; printenv | cut -d= -f1 | rg 'API|MODEL'\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"command -v ollama; command -v codex; ls -d ~/.ollama/models ~/.cache/huggingface/hub 2>/dev/null; rg '\"'^PDFPAGE'\"' /tmp/lawson-finn.txt | tail -1; ls /Applications | rg 'ollama|LM Studio|Chrome'\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc 'ls ~/.ollama/models/manifests/registry.ollama.ai/library; ls ~/.cache/huggingface/hub; ollama list; sysctl -n hw.memsize'",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"sed -n '1,155p' /tmp/lawson-finn.txt; ls '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"/Users/finn/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3 -c 'import fitz, reportlab; print(fitz.__version__)'\ncommand -v llama-server\nmkdir -p output/pdf\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc 'ollama pull hf.co/tencent/HY-MT1.5-1.8B-GGUF:Q6_K'",
+      "status": "failed",
+      "exitCode": 1
+    },
+    {
+      "command": "/bin/zsh -lc \"mkdir -p /tmp/lawson-zh\ncat > /tmp/lawson-zh/translate.py <<'PY'\nimport concurrent.futures, json, re, time, urllib.request\nfrom pathlib import Path\nimport fitz\n\nwork = Path('/tmp/lawson-zh')\nsource = Path('/Users/finn/Downloads/How Designers Think, Fourth Edition The Design Process Demystified (Bryan Lawson) .pdf')\nmodel = 'hf.co/tencent/HY-MT1.5-1.8B-GGUF:Q6_K'\ndoc = fitz.open(source)\nparts = {8:'第一部分　什么是设计', 58:'第二部分　问题与方案', 134:'第三部分　设计思维'}\nchapters = dict(zip([10,24,38,60,70,90,119,136,152,166,188,207,227,240,272,294,312,320],\n                    ['导论','设计师角色的变化','设计过程的路线图','设计问题的组成','测量、标准与判断','设计问题的模型','问题、方案与设计过程','思维的类型与风格','创造性思维','指导原则','设计策略','设计战术','设计陷阱','和他人一起设计','设计作为对话与感知','走向一个设计模型','参考文献','索引']))\npages = {}\nillustrations = []\nfor number, page in enumerate(doc,1):\n    blocks = []\n    width = page.rect.width\n    for x0,y0,x1,y1,raw,_,kind in page.get_text('blocks'):\n        if kind \"'!= 0 or (number>9 and (x1<width*.11 or x0>width*.89)):\n            continue\n        raw = raw.replace('\"'\\\\u00ad','').strip()\n        if number>4 and (re.fullmatch(r'\\\\d+|[ivxlc]+',raw) or raw == 'HOW DESIGNERS THINK'):\n            continue\n        if number>=10 and raw == raw.upper() and x1-x0<16:\n            continue\n        lines = raw.splitlines()\n        if number>=10 and number<312 and not re.match(r'(Figure|Table)\\\\b',raw):\n            raw = re.sub(r'(?<=[A-Za-z])-\\\\n(?=[a-z])', '', raw)\n            raw = re.sub(r'\\\\n(?=[a-z,])',' ',raw)\n            if len(lines)>2:\n                raw = raw.replace('\\\\n',' ')\n        blocks.append(raw)\n    pages[number] = '\\\\n\\\\n'.join(blocks)\n    if page.get_image_info() or (number>=10 and len(page.get_drawings())>=3):\n        illustrations.append(number)\n(work/'pages.json').write_text(json.dumps(pages,ensure_ascii=False))\n(work/'illustrations.json').write_text(json.dumps(illustrations))\ndef translate(item):\n    number, content = item\n    target = work/f'{number:03}.txt'\n    if target.exists():\n        return\n    if not content.strip():\n        target.touch()\n        return\n    for attempt in range(3):\n        try:\n            body = dict(model=model, prompt='Translate the following segment into Simplified Chinese, without additional explanation.\\\\n\\\\n'+content,\n                        stream=False, keep_alive='30m',\n                        options=dict(temperature=0.35, num_ctx=4096, num_predict=2200, top_k=20,top_p=0.75,repeat_penalty=1.05))\n            req = urllib.request.Request('http://127.0.0.1:11434/api/generate',json.dumps(body).encode(),{'Content-Type':'application/json'})\n            with urllib.request.urlopen(req,timeout=360) as response:\n                result = json.load(response)\n            translated = result['response'].strip()\n            if (not translated or result.get('done_reason')=='length' or\n                    len(content)>250 and len(re.findall(r'[\\\\u3400-\\\\u9fff]', translated)) < len(content)*0.07):\n                raise ValueError(f'incomplete translation ({len(content)} → {len(translated)})')\n            temporary = target.with_suffix('.tmp')\n            temporary.write_text(translated)\n            temporary.replace(target)\n            print(f'Page {number}: {len(content)} → {len(translated)}',flush=True)\n            return\n        except Exception as exc:\n            print(f'Page {number}, attempt {attempt+1}: {exc}',flush=True)\n            time.sleep(2)\nif __name__ == '__main__':\n    import sys\n    if '--prepare' not in sys.argv:\n        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:\n            list(executor.map(translate,pages.items()))\nPY\n/tmp/lawson-translate-venv/bin/python /tmp/lawson-zh/translate.py --prepare\"",
+      "status": "failed",
+      "exitCode": 1
+    },
+    {
+      "command": "/bin/zsh -lc 'python3 -m venv /tmp/lawson-translate-venv && /tmp/lawson-translate-venv/bin/pip install pymupdf'",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"/tmp/lawson-translate-venv/bin/python /tmp/lawson-zh/translate.py --prepare && python3 -c 'import json; p=json.load(open(\\\"/tmp/lawson-zh/pages.json\\\")); print(p[\\\"119\\\"]); print(\\\"blank:\\\",[i for i,v in p.items() if not v]); print(\\\"figures:\\\",len(json.load(open(\\\"/tmp/lawson-zh/illustrations.json\\\"))))'\nollama list\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"cd /tmp/lawson-zh && /tmp/lawson-translate-venv/bin/python - <<'PY'\nimport translate\nfrom collections import Counter\nfor n in [1,5,10,20,55,119,124,125,126,200,324]:\n p=translate.doc[n-1]; print(n,[(x['width'],x['height'],x['bbox']) for x in p.get_image_info()],len(p.get_drawings()))\nPY\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"cd /tmp/lawson-zh && /tmp/lawson-translate-venv/bin/python - <<'PY'\nimport translate\nfor n in (20,54,125):\n p=translate.doc[n-1]; print(n,p.rect, [(x['rect'],x['type']) for x in p.get_drawings()][:20])\nPY\nollama list\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"sed -i '' \\\"s/import fitz/import pymupdf as fitz/; s/len(page.get_drawings())>=3/len(page.get_drawings())>6/\\\" /tmp/lawson-zh/translate.py\ncat > /tmp/lawson-zh/render.py <<'PY'\nimport html, json, re, subprocess, sys\nfrom pathlib import Path\nimport pymupdf as pdf\nfrom translate import chapters, parts, source, work\n\nout = Path('/Users/finn/Documents/daijioupu/output/pdf')\nout.mkdir(parents=True, exist_ok=True)\noutput = out / ('设计师如何思考（第四版）·简体中文译稿.pdf' if len(sys.argv)==1 else '设计师如何思考（第四版）·中文在译稿.pdf')\npage_total = json.loads((work/'pages.json').read_text())\nwith pdf.open(source) as original:\n    graphics = json.loads((work/'illustrations.json').read_text())\n    entries = []\n    parts_html = []\n    for number in range(2,len(original)+1):\n        target = work/f'{number:03}.txt'\n        if not target.exists():\n            if len(sys.argv)==1:\n                raise RuntimeError(f'Missing source page {number}')\n            break\n        cn = target.read_text().strip().replace('\\\\u200b','')\n        label = f'原 PDF 第 {number} 页'\n        if number>=10:\n            if number in chapters:\n                chapter = list(chapters).index(number)+1\n                heading = (f'第 {chapter} 章　' if chapter<=16 else '')+chapters[number]\n                entries.append((heading,number))\n            else:\n                heading = ''\n            label += f'　·　原书第 {number-7} 页'\n        else:\n            heading = {2:'扉页',3:'版权页',4:'目录',5:'序言',8:parts[8]}.get(number,'')\n            if heading:\n                entries.append((heading,number))\n        heading = parts.get(number,heading)\n        paragraphs = re.split(r'\\\\n\\\\s*\\\\n',cn)\n        encoded = ''.join('<p>'+html.escape(p).replace('\\\\n','<br>')+'</p>' for p in paragraphs if p.strip())\n        image_note = '　·　原版图表见文末附录' if number in graphics else ''\n        parts_html.append(f'<section id=\\\"src{number}\\\"><div class=\\\"locator\\\">{label}{image_note}</div>'\n                          +(f'<h2>{heading}</h2>' if heading else '')+encoded+'</section>')\n    toc = ''.join(f'<li><a href=\\\"#src{n}\\\">{title}</a></li>' for title,n in entries)\n    cover = '<header><div class=\\\"eyebrow\\\">BRYAN LAWSON　／　第四版</div><h1>设计师如何思考</h1><div class=\\\"subtitle\\\">揭秘设计过程</div><p>简体中文机器翻译稿</p><p class=\\\"note\\\">按原 PDF 逐页编排。原版图表页面附在文末，图内标注保留原文。</p><h2>译稿导航</h2><ul>'+toc+'</ul></header>'\n    styles = '''\n    @page { size:A4; margin:18mm 22mm 19mm; }\n    body { margin:0; color:#202a29; font:11pt/1.65 \\\"PingFang SC\\\",\\\"Songti SC\\\",serif; }\n    header, section { break-after:page; } header { padding-top:12mm; } section:last-child { break-after:auto; }\n    h1,h2,.subtitle { font-family:\\\"PingFang SC\\\",sans-serif; } h1 { font-size:38pt; line-height:1.15;margin:0.3em 0; }\n    h2 { margin:0 0 0.75em; font-size:17pt; } p { margin:0 0 0.7em; overflow-wrap:anywhere; }\n    .subtitle { font-size:20pt; margin-bottom:1em; } .eyebrow,.locator { color:#376961; font-size:9pt; letter-spacing:0.06em; }\n    .locator { border-bottom:0.6pt solid #bccbc8; padding-bottom:3mm; margin-bottom:5mm; }\n    .note { color:#556562; font-size:10pt; } header h2 { margin-top:1.5em; } ul { columns:2; list-style:none; padding:0; } li { margin:0 0 0.4em; }\n    a { color:#376961; text-decoration:none; } '''\n    html_file = work/'book.html'\n    html_file.write_text('<\"'!doctype html><html lang=\"zh-CN\"><meta charset=\"utf-8\"><title>设计师如何思考</title><style>'\"'+styles+'</style>'+cover+''.join(parts_html))\n    intermediate = work/'typeset.pdf'\n    chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'\n    subprocess.run([chrome,'--headless','--disable-gpu','--no-pdf-header-footer','--user-data-dir='+str(work/'chrome'),\n                    '--print-to-pdf='+str(intermediate),html_file.as_uri()],check=True, capture_output=True)\n    with pdf.open(intermediate) as result:\n        appendix = result.page_count\n        for n in graphics:\n            if n<2 or n>=number and not (work/f'{n:03}.txt').exists():\n                continue\n            result.insert_pdf(original,from_page=n-1,to_page=n-1)\n        result.set_metadata({'title':'设计师如何思考（第四版）','author':'Bryan Lawson','subject':'简体中文机器翻译稿'})\n        result.save(output,garbage=3,deflate=True)\n        result[0].get_pixmap().save(work/'cover.png')\n        result[min(4,appendix-1)].get_pixmap().save(work/'body.png')\n        print(output, result.page_count, 'pages;', appendix,'typeset pages')\nPY\nollama list\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"tr '\\\\r' '\\\\n' < /tmp/lawson-zh/pull.log | tail -c 500; sed -n '155,244p' /tmp/lawson-finn.txt\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport json\na=json.load(open('/tmp/lawson-zh/pages.json')); \nfor n in [8,10,11,24,38,58,59,60,70,90,119,134,135,136,152,166,188,207,227,240,272,294,312,320]: print(n,a[str(n)][:100].replace('\\\\n',' '))\nPY\ntr '\\\\r' '\\\\n' < /tmp/lawson-zh/pull.log | tail -c 380\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport json,re\na=json.load(open('/tmp/lawson-zh/pages.json'))\nfor n,v in a.items():\n if re.match(r'\"'^(?:[1-9]|1[0-6]) [A-Z][a-z]'\"',v) or v.startswith(('Bibliography','Index','PART')):\n  print(n,v.split('\\\\n\\\\n')[0][:100])\nPY\nls -lh ~/.ollama/models/blobs/*partial | tail\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport json\na=json.load(open('/tmp/lawson-zh/pages.json'));\nfor n in [24,25,39,90,135,151,152,165,166,187,188,206,207,226,227,239,240,271,272,293,294,311,318]: print(n,a[str(n)][:85].replace('\\\\n',' '))\nPY\ntr '\\\\r' '\\\\n' < /tmp/lawson-zh/pull.log | tail -c 400\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"sed -i '' \\\"s/8:'第一/10:'第一/; s/58:'第二/59:'第二/; s/10,24,38,60,70,90,119,136,152,166,188,207,227,240,272,294,312,320/11,25,39,60,70,90,119,135,151,165,187,206,226,239,271,293,311,318/; s@hf.co/tencent/HY-MT1.5-1.8B-GGUF:Q6_K@demonbyron/HY-MT1.5-1.8B@\\\" /tmp/lawson-zh/translate.py\nsed -i '' \\\"s/8:parts\\\\[8\\\\]/8:'致谢'/; s/number-7/number-(8 if number<=58 else 7 if number<=133 else 6 if number<=310 else 5)/\\\" /tmp/lawson-zh/render.py\ncat > /tmp/lawson-zh/002.txt <<'EOF'\n设计师如何思考\n揭秘设计过程\n第四版\n布莱恩·劳森（Bryan Lawson）\n\nArchitectural Press 为 Elsevier 旗下出版品牌。出版网络遍及阿姆斯特丹、波士顿、海德堡、伦敦、纽约、牛津、巴黎、圣迭戈、旧金山、新加坡、悉尼和东京。\nEOF\ncat > /tmp/lawson-zh/004.txt <<'EOF'\n序言　vii\n致谢　xi\n\n第一部分　什么是设计？\n1　导论　3\n2　设计师角色的变化　17\n3　设计过程的路线图　31\n\n第二部分　问题与方案\n4　设计问题的组成　53\n5　测量、标准与判断　63\n6　设计问题的模型　83\n7　问题、方案与设计过程　112\n\n第三部分　设计思维\n8　思维的类型与风格　129\n9　创造性思维　145\n10　指导原则　159\n11　设计策略　181\n12　设计战术　200\n13　设计陷阱　220\n14　和他人一起设计　233\n15　设计作为对话与感知　265\n16　走向一个设计模型　287\n\n参考文献　305\n索引　313\nEOF\ncat > /tmp/lawson-zh/003.txt <<'EOF'\nArchitectural Press 为 Elsevier 旗下出版品牌。\nLinacre House, Jordan Hill, Oxford OX2 8DP\n30 Corporate Drive, Suite 400, Burlington, MA 01803\n\n1980 年首次出版。1983 年出版平装本，1986 年和 1988 年重印。1990 年出版第二版，1991 年和 1994 年重印。1997 年出版第三版，1999、2000、2001、2002、2003 和 2005 年重印。2005 年出版第四版。\n\n版权 © 2005 Bryan Lawson。保留所有权利。依据英国《1988 年版权、设计与专利法》，布莱恩·劳森已声明其作为本作品作者的署名权。\n\n除非获得权利人的书面许可，或依据《1988 年版权、设计与专利法》的规定，或依据版权许可机构（Copyright Licensing Agency Ltd, 90 Tottenham Court Road, London, England W1T 4LP）所颁许可证的条款，否则不得以任何物质形式复制本出版物的任何部分。复制包括影印和以电子方式存入任何媒介，也包括临时储存或作为本出版物其他用途附带发生的储存。申请复制许可应与出版商联系。\n\n可联系 Elsevier 位于英国牛津的科学与技术版权部门。电话 +44 (0)1865 843830，传真 +44 (0)1865 853333，电子邮件 permissions@elsevier.co.uk。也可访问 http://www.elsevier.com，通过「客户支持」提交许可申请。\n\n英国图书馆与美国国会图书馆均有本书的编目记录。\nISBN–13  978-0-7506-6077-8\nISBN–10  0-7506-6077-5\n\nArchitectural Press 出版信息见 www.architecturalpress.com。本书由英国 Biddles Ltd 印刷及装订，www.biddles.co.uk。\n印次标识　05 06 07 08 09 10 10 9 8 7 6 5 4 3 2 1\n\n携手推动发展中国家的图书馆建设。\nwww.elsevier.com　www.bookaid.org　www.sabre.org\nEOF\n/tmp/lawson-translate-venv/bin/python /tmp/lawson-zh/render.py partial\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc 'ollama pull demonbyron/HY-MT1.5-1.8B > /tmp/lawson-zh/pull.log 2>&1'",
+      "status": "failed",
+      "exitCode": 1
+    },
+    {
+      "command": "/bin/zsh -lc \"cat > /tmp/lawson-zh/005.txt <<'EOF'\n这本书的历史，在我看来，已经长得有些过分了。想到它初版问世距今已近四分之一个世纪，真有些吓人。自那以后，它一直没有断版。许多人好心告诉我，它对他们的学习、研究，或只是摸索自己的设计过程有所帮助。当然，也有许多人对书里的部分观点提出了更尖锐的批评。在从前几版修订到第四版的过程中，我考虑了他们的大部分意见。\n\n我从一开始就无意用这本书规定设计应该怎么做，现在也依然如此。这是一次尝试，想把我对设计活动的许多认识汇集起来。这些认识当然来自多年的研究，也来自我教授不同背景的设计者的经历。我教过建筑、室内设计、产品和工业设计、城市设计和城镇规划、景观和平面设计专业的学生，也教过开发网站、动画影片之类虚拟世界的学生。我还教授过人体工学、系统设计和计算机编程。\n\n这些学生一次又一次让我觉得有趣，让我惊喜，也让我学到新的东西，有时甚至令我大吃一惊。他们不知道有些事通常被认为很难，而这恰恰常是初学者的可爱之处和优势。偶尔，他们会让人看到，复杂的事情可以变得简单，棘手的问题也能解决。这就是设计如此让人着迷的缘故。它吸引人，却又常常令人沮丧，甚至叫人生气。\n\n我有幸遇见了许多出色的设计师，有些非常知名，有些则没那么出名。我们讨论过这本书里的想法。谈话刚开始时，成就很高的设计师常常先告诉我，他们更容易描述自己的作品，而较难描述设计过程。然而事实往往是，他们对自己的过程能说的，比原先以为的要多得多。\nEOF\ncat > /tmp/lawson-zh/006.txt <<'EOF'\n有些读者也许觉得奇怪，我对一些成功设计师的成品谈得那么少。事实上，关于他们的作品，已有的文字远比关于他们的设计过程多得多。因此，在这里我把注意力放在过程上，只略谈成果。\n\n如果今天从头写这本书，我大概会换一种写法。自本书问世以来，我又就相关主题写了两本书，《Design in Mind》和《What Designers Know》。后一本实际上是本书的姊妹篇。我依据较新的研究修订了第四版，也考虑到《What Designers Know》现已出版。两本书合起来，才体现了我目前的想法。\n\n第四版末尾有两个全新的章节。第三版中关于借助图纸设计和借助计算机设计的两个章节已经删去。它们主要考察设计知识如何在人脑与某种外部表达之间传递。从这项研究发展出来的主要观点，现已在《What Designers Know》中得到更充分的展开。本书新增的第一章讨论把设计看成一种对话。这种看法在本书问世以来日渐流行，如今也为思考许多重要问题提供了角度，包括设计师怎样在团队里工作，怎样与图纸和计算机打交道。新增的第二章有些大胆地尝试概括我认为构成设计过程的各类活动。它还纳入并归纳了一些近来我们才得以了解的发现，涉及真正老练的设计师如何工作，以及他们的工作方式和初学者可能有什么不同。\n\n这样一来，本书现在有三处总结。第六章提出设计问题的模型，第七章给出阶段性的结论，第十六章对设计活动作最后的归纳。我很怀疑事情会到此为止。我相信会有许多人告诉我，讨论还远没有结束。许多年来，我有幸参与了这些有趣而引人入胜的争论，它们还将继续下去。\n\n我研究设计过程已有四十多年。我见过这个领域中大多数曾多次作出重要贡献的人，与大家的讨论使我受益匪浅。设计思维研究研讨会以及创造力与认知会议尤其给了我启发。我指导过许多研究生，\nEOF\ncat > /tmp/lawson-zh/007.txt <<'EOF'\n也从与他们的合作中获益良多。我们摸索着想弄明白设计这项最奇妙的人类认知活动。我十分感激所有帮助我形成这些尚在摸索中的想法的人。\n\n布莱恩·劳森\nEOF\ntr '\\\\r' '\\\\n' < /tmp/lawson-zh/pull.log | tail -c 350\ndu -sh output/pdf\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"tr '\\\\r' '\\\\n' < /tmp/lawson-zh/pull-retry.log | tail -c 450; ls -lh ~/.ollama/models/blobs/*924133* | tail -6; head -3 /tmp/lawson-zh/translation.log 2>/dev/null; sed -n '11800,11818p' /tmp/lawson-finn.txt\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\np = Path('/tmp/lawson-zh/render.py')\ns=p.read_text().replace(\\\"    toc = ''.join\\\", \\\"\\\"\\\"    last_source = max(int(re.search('id=\\\"src(\\\\\\\\d+)', item).group(1)) for item in parts_html)\n    toc = ''.join\\\"\\\"\\\").replace(\\\"cover+''.join(parts_html)\\\", \\\"\\\"\\\"cover+''.join(parts_html)+(\n        f'<section><div class=\\\"locator\\\">附录</div><h2>原版图表页面</h2><p>按原 PDF 页序排列，共 {sum(2<=n<=last_source for n in graphics)} 页。</p></section>'\n        if any(2<=n<=last_source for n in graphics) else '')\\\"\\\"\\\").replace(\\\"if n<2 or n>=number and not (work/f'{n:03}.txt').exists():\\\",\\\"if not (2<=n<=last_source):\\\").replace(\\\"        result.set_metadata\\\", \\\"\\\"\\\"        bookmarks = []\n        for idx, current in enumerate(result):\n            if idx >= appendix:\n                break\n            first_lines = current.get_text().splitlines()[:4]\n            for title,n in entries:\n                if any(re.match(fr'原 PDF 第 {n} 页', line) for line in first_lines):\n                    bookmarks.append([1,title,idx+1])\n            if any('原版图表页面' in line.strip() for line in first_lines):\n                bookmarks.append([1,'原版图表页面',idx+1])\n        for idx,n in enumerate((n for n in graphics if 2<=n<=last_source),appendix+1):\n            bookmarks.append([2 if bookmarks else 1,f'原 PDF 第 {n} 页',idx])\n        if bookmarks:\n            result.set_toc(bookmarks)\n        result.set_metadata\\\"\\\"\\\")\np.write_text(s)\nPY\ntr '\\\\r' '\\\\n' < /tmp/lawson-zh/pull-retry.log | tail -c 500\nrg -n 'Page ' /tmp/lawson-zh/translation.log | tail -4\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"ollama --version; curl -s http://localhost:11434/api/generate -d '{\\\"model\\\":\\\"demonbyron/HY-MT1.5-1.8B\\\",\\\"prompt\\\":\\\"Translate the following segment into Chinese, without additional explanation.\\\\n\\\\nHello world.\\\",\\\"stream\\\":false}' | head -c 1000\nollama ps\nls /tmp/lawson-zh/???.txt | wc -l\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"curl -fsSL --max-time 15 https://api.github.com/repos/ggml-org/llama.cpp/releases/latest | python3 -c 'import json,sys; print(\\\"\\\\n\\\".join(a[\\\"browser_download_url\\\"] for a in json.load(sys.stdin)[\\\"assets\\\"] if \\\"macos-arm64\\\" in a[\\\"name\\\"]))'\"",
+      "status": "failed",
+      "exitCode": 1
+    },
+    {
+      "command": "/bin/zsh -lc \"ls /opt/homebrew/opt | rg 'llama|ollama'; uname -m; /opt/homebrew/bin/brew list --versions ollama; rg -n 'unknown|unsupported|error' ~/.ollama/logs/server.log | tail -5\ncurl -s --max-time 3 http://localhost:11434/api/generate -d '{\\\"model\\\":\\\"llama2-chinese:13b\\\",\\\"prompt\\\":\\\"Translate into simplified Chinese: A designer works with constraints.\\\",\\\"stream\\\":false,\\\"options\\\":{\\\"num_predict\\\":50}}'\"",
+      "status": "failed",
+      "exitCode": 28
+    },
+    {
+      "command": "/bin/zsh -lc 'curl -fL --retry 2 --max-time 50 https://github.com/ggml-org/llama.cpp/releases/download/b12803/llama-b12803-bin-macos-arm64.tar.gz -o /tmp/lawson-zh/llama.tar.gz && tar -xzf /tmp/lawson-zh/llama.tar.gz -C /tmp/lawson-zh && find /tmp/lawson-zh -name llama-server'",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"ollama show --template demonbyron/HY-MT1.5-1.8B; tail -8 /tmp/lawson-zh/llama.log; ps -ax -o pid,command | rg 'lawson-zh/translate.py' | head\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc 'ollama pull demonbyron/HY-MT1.5-1.8B > /tmp/lawson-zh/pull-retry.log 2>&1 && /tmp/lawson-translate-venv/bin/python /tmp/lawson-zh/translate.py > /tmp/lawson-zh/translation.log 2>&1'",
+      "status": "failed",
+      "exitCode": 143
+    },
+    {
+      "command": "/bin/zsh -lc 'tail -15 /tmp/lawson-zh/llama.log; head -10 /tmp/lawson-zh/translation.log; ls -l /tmp/lawson-zh/llama-b12803/llama-server'",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"curl -s 127.0.0.1:18265/health; tail -25 /tmp/lawson-zh/llama.log; ps -ax -o pid,%cpu,etime,command | rg 'llama-server|translate.py' | cut -c1-230\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc 'tail -24 /tmp/lawson-zh/translation.log; for i in 008 009 010 011; do test ! -f /tmp/lawson-zh/$i.txt || head -c 450 /tmp/lawson-zh/$i.txt; done\npython3 - <<'\"'PY'\nimport json\na=json.load(open('/tmp/lawson-zh/pages.json'))\nprint(sorted(((len(v),i) for i,v in a.items()),reverse=True)[:10])\nPY\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc '/tmp/lawson-translate-venv/bin/python /tmp/lawson-zh/render.py partial'",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc 'ls /tmp/lawson-zh/???.txt | wc -l; tail -12 /tmp/lawson-zh/translation.log'",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc 'tail -15 /tmp/lawson-zh/translation.log; tail -8 /tmp/lawson-zh/llama.log\nhead -c 1200 /tmp/lawson-zh/011.txt'",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport json,re\nw=Path('/tmp/lawson-zh'); a=json.loads((w/'pages.json').read_text())\ndone={int(p.stem):p.read_text() for p in w.glob('???.txt')}\nprint('missing to 230:',[n for n in range(1,231) if n not in done])\nprint('short:',[(n,len(a[str(n)]),len(v)) for n,v in done.items() if len(a[str(n)])>700 and len(v)<.21*len(a[str(n)])])\nprint('figures:',len(json.loads((w/'illustrations.json').read_text())))\nPY\nrg 'attempt 3' /tmp/lawson-zh/translation.log | tail -25\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\np=Path('/tmp/lawson-zh/011.txt')\ns=p.read_text()\na=s.index('把一群')\nb=s.index('\\\\n\\\\n丹尼斯',a)\ns=s[:a]+'让一群建筑师、城市设计师和规划师坐上一辆观光巴士，看看他们各自做什么，就知道他们关心的是什么。建筑师会拍建筑、高速公路或桥梁。城市设计师会等到这三样事物同时出现在一起的那一刻。规划师会忙着聊天，顾不上往窗外看。'+s[b:]\np.write_text(s)\nr=Path('/tmp/lawson-zh/render.py')\ns=r.read_text().replace('number<=310 else 5','number<=317 else 5').replace(\\\"re.search('id=\\\", \\\"re.search(r'id=\\\")\ns=s.replace(\\\"        heading = parts.get(number,heading)\\\", \\\"\\\"\\\"        if number in parts:\n            heading = parts[number]\n            entries.append((heading,number))\n        if heading and number in parts:\n            cn = ''\n        elif heading and number in chapters:\n            first, sep, remainder = cn.partition('\\\\\\\\n\\\\\\\\n')\n            if sep and len(first)<50:\n                cn = remainder\\\"\\\"\\\")\nr.write_text(s)\nPY\ntail -10 /tmp/lawson-zh/translation.log\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"kill 67466\npython3 - <<'PY'\nfrom pathlib import Path\np=Path('/tmp/lawson-zh/translate.py')\ns=p.read_text()\na=s.index('            body = dict')\nb=s.index('            if (not translated', a)\ns=s[:a]+'''            prompt = '<｜hy_User｜>Translate the following segment into Chinese, without additional explanation.\\\\\\\\n\\\\\\\\n'+content+'<｜hy_Assistant｜>'\n            body = dict(prompt=prompt, n_predict=2100, temperature=0.35, top_k=20,\n                        top_p=0.75, repeat_penalty=1.05, cache_prompt=True)\n            req = urllib.request.Request('http://127.0.0.1:18265/completion',json.dumps(body).encode(),{'Content-Type':'application/json'})\n            with urllib.request.urlopen(req,timeout=600) as response:\n                result = json.load(response)\n            translated = result['content'].strip()\n'''+s[b:]\ns=s.replace(\\\"result.get('done_reason')=='length'\\\", \\\"result.get('stopped_limit')\\\").replace('max_workers=4','max_workers=10').replace(\\\"len(translated)}',flush\\\", \\\"len(translated)} ({result.get(\\\\x22timings\\\\x22, {}).get(\\\\x22predicted_per_second\\\\x22, 0):.1f} t/s)',flush\\\")\np.write_text(s)\nPY\ntail -10 /tmp/lawson-zh/llama.log\ncurl -s http://127.0.0.1:18265/health\n/tmp/lawson-translate-venv/bin/python /tmp/lawson-zh/translate.py > /tmp/lawson-zh/translation.log 2>&1\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc '/tmp/lawson-translate-venv/bin/python /tmp/lawson-zh/render.py partial'",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport json,re\nw=Path('/tmp/lawson-zh')\na=json.loads((w/'pages.json').read_text())\nfor p in sorted(w.glob('???.txt')):\n n=int(p.stem); s=p.read_text(); src=a[str(n)]\n repeat = max((s.count(x) for x in set(re.findall(r'[\\\\u4e00-\\\\u9fff]{12}',s))),default=0)\n if n>10 and (repeat>=4 or len(src)>600 and len(s)/len(src) not in [0] and not .22 <= len(s)/len(src) <= .85):\n  print(n,len(src),len(s),repeat,s[-55:].replace('\\\\n',' '))\nPY\ntail -5 /tmp/lawson-zh/translation.log\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nimport json\nw=Path('/tmp/lawson-zh'); missing=[n for n in range(1,327) if not (w/f'{n:03}.txt').exists()]; print(missing)\na=json.loads((w/'pages.json').read_text())\nprint(a['141'][:1200]); print((w/'141.txt').read_text())\nprint([(n,len(a[str(n)].splitlines())) for n in missing])\nPY\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\nfor n in (25,39,60,70,90,119,135,151,165,187,206,226,239,271,293,311,318):\n p=Path(f'/tmp/lawson-zh/{n:03}.txt'); print(n,p.read_text()[:70].replace('\\\\n',' / '))\nPY\nls -lh output/pdf\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"cat > /tmp/lawson-zh/repair.py <<'PY'\nfrom translate import pages,work\nfrom concurrent.futures import ThreadPoolExecutor\nimport urllib.request,json,re\ndef run(text):\n    prompt = '<｜hy_User｜>Translate the following segment into Chinese, without additional explanation.\\\\n\\\\n'+text+'<｜hy_Assistant｜>'\n    body=dict(prompt=prompt,n_predict=1800,temperature=0.25,top_k=20,top_p=0.75,repeat_penalty=1.05)\n    req=urllib.request.Request('http://127.0.0.1:18265/completion',json.dumps(body).encode(),{'Content-Type':'application/json'})\n    with urllib.request.urlopen(req,timeout=180) as resp:\n        result=json.load(resp)\n    assert result['content'].strip() and not result.get('stopped_limit')\n    return result['content'].strip()\nwith ThreadPoolExecutor(max_workers=8) as executor:\n    source=pages[320].splitlines()\n    chunks=['\\\\n'.join(source[i:i+20]).strip() for i in range(0,len(source),20)]\n    rendered=list(executor.map(run,[c for c in chunks if c]))\n    (work/'320.txt').write_text('\\\\n\\\\n'.join(rendered))\n    print('Completed index page',sum(map(len,rendered)),flush=True)\np=work/'141.txt'\ncurrent=p.read_text()\nif not current.startswith('呈现'):\n    p.write_text('呈现出某些此前被视为人类所独有的特征，例如「目的」和「洞察」。这有可能揭开思维过程研究的一部分神秘面纱，因为它表明，一连串极其基本的信息转换，或许就能解释复杂问题是怎样被成功解决的。当然，人类思维是否真的以这类简单过程为基础，仍很值得怀疑。遗憾的是，这类计算机程序作为模型，其用处也有限，因为它们很快就会变得与所模拟的过程一样复杂。\\\\n\\\\n'+current)\nPY\n/tmp/lawson-translate-venv/bin/python /tmp/lawson-zh/repair.py\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 - <<'PY'\nfrom pathlib import Path\np=Path('/tmp/lawson-zh/render.py')\ns=p.read_text().replace(\\\"        elif heading and number in chapters:\\\\n            first, sep, remainder = cn.partition('\\\\\\\\n\\\\\\\\n')\\\\n            if sep and len(first)<50:\\\\n                cn = remainder\\\\n\\\",\\\"\\\")\ns=s.replace(\\\"label += f'　·　原书第 {number-(8 if number<=58 else 7 if number<=133 else 6 if number<=317 else 5)} 页'\\\", \\\"if number not in parts:\\\\n                label += f'　·　原书第 {number-(8 if number<=58 else 7 if number<=133 else 6 if number<=317 else 5)} 页'\\\")\np.write_text(s)\nw=p.parent\nfor n, corrections in {\n    39:[('设计过程的三个阶段：','一个设计项目的六个阶段：')],\n    119:[('7个问题、解决方案以及设计过程','问题、方案与设计过程'),('唯一能够把解决方案转化为创意的人，就是那个拥有艺术才能的人。','只有能从解答中创造出谜题的人，才是艺术家。')],\n    206:[('设计策略','设计战术')],\n}.items():\n path=w/f'{n:03}.txt'; t=path.read_text()\n for a,b in corrections: t=t.replace(a,b,1)\n path.write_text(t)\nPY\nls /tmp/lawson-zh/320.txt\n/tmp/lawson-translate-venv/bin/python /tmp/lawson-zh/render.py\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"/tmp/lawson-translate-venv/bin/python - <<'PY'\nfrom pathlib import Path\nimport re,pymupdf as p\nw=Path('/tmp/lawson-zh')\no=next(Path('output/pdf').glob('*简体*'))\nd=p.open(o)\nseen={}\nfor idx,page in enumerate(d):\n s=page.get_text()\n m=re.search(r'原 PDF 第 (\\\\d+) 页',s.splitlines()[0] if s.splitlines() else '')\n if m: seen[int(m[1])]=idx\nprint('pages',len(d),'size',o.stat().st_size,'chapters',len([x for x in d.get_toc() if x[1].startswith('第') and '章' in x[1]]))\nprint('missing',set(range(2,327))-seen.keys())\nprint('last',[(n,seen.get(n)) for n in range(318,327)])\nprint('navigation',len(d[0].get_links()))\nfor i in [0,seen[119],seen[320],len(d)-1]:\n d[i].get_pixmap(matrix=p.Matrix(.8,.8)).save(w/f'qa-{i}.png')\nPY\nls /tmp/lawson-zh/qa-*\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"python3 -c 'from pathlib import Path; Path(\\\"output/pdf/设计师如何思考（第四版）·中文在译稿.pdf\\\").unlink(missing_ok=True)'\nkill 67751\nls -lh output/pdf\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc '/tmp/lawson-zh/llama-b12803/llama-server -m ~/.ollama/models/blobs/sha256-9241336acfa2b1df3511ccbf3f4a9791454b77c40139af11f3a73bc8fc888813 --port 18265 -c 40960 -np 10 > /tmp/lawson-zh/llama.log 2>&1'",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"sed -n '60,83p' /tmp/lawson-finn.txt\nrg -n '\"'^((Constraints|Design as|Design traps|Design tactics|Design strategies|Designing with|Guiding principles|The components|Measurement|Types and styles|Creative thinking|Towards a model)|[0-9]+ [A-Z])'\"' /tmp/lawson-finn.txt | tail -105\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"awk 'NR>=2208&&NR<=12195 && length(\"'$0)<53 && /''^[A-Z]/ && !/[.():]|PDFPAGE|DESIGN|HOW|Figure|Lawson/'\"' /tmp/lawson-finn.txt | rg -i 'constraint|thinking|design|strategy|tactic|creative|drawing|team|client|user|trap|parallel|reflect|precedent|criteria|generator|problem|solution' | sort -u\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"cat /Users/finn/.codex/plugins/cache/openai-primary-runtime/pdf/26.1123.11515/skills/pdf/SKILL.md && ls -l '/Users/finn/Downloads/How Designers Think, Fourth Edition The Design Process Demystified (Bryan Lawson) .pdf'\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"pdftotext -layout '/Users/finn/Downloads/How Designers Think, Fourth Edition The Design Process Demystified (Bryan Lawson) .pdf' /tmp/lawson-finn.txt && rg -n -i 'problems, solutions and|darke|primary generator|hillier|contents|design as conversation' /tmp/lawson-finn.txt | head -55\"",
+      "status": "failed",
+      "exitCode": 127
+    },
+    {
+      "command": "/bin/zsh -lc \"which uv; python3 -c 'import fitz'; ls /opt/homebrew/bin/*pdf*\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"swift -e 'import Foundation; import PDFKit; let d = PDFDocument(url: URL(fileURLWithPath: CommandLine.arguments[1]))\"'!; for i in 0..<d.pageCount { print(\"'\"\\\\nPDFPAGE \\\\(i+1)\\\\n\\\"+(d.page(at:i)?.string ?? \\\"\\\")) }' '/Users/finn/Downloads/How Designers Think, Fourth Edition The Design Process Demystified (Bryan Lawson) .pdf' > /tmp/lawson-finn.txt && rg -in 'primary generator|problems, solutions and|design as conversation|contents' /tmp/lawson-finn.txt | head -35\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"wc -l /tmp/lawson-finn.txt; rg -in 'primary generator|problems, solutions and|design as conversation' /tmp/lawson-finn.txt | head -20\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"sed -n '59,87p;2000,2052p;4810,5420p' /tmp/lawson-finn.txt | rg -n 'PDFPAGE|\"'^[0-9]+$|''^[A-Z].{0,75}$|problem and solution|bicycle|bridge|game|chess'\"'\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"sed -n '4995,5078p;5300,5375p;2013,2050p' /tmp/lawson-finn.txt\"",
+      "status": "completed",
+      "exitCode": 0
+    }
+  ],
+  "messages": [
+    "我会先核对原书的页数、文字层和图表分布，再确定中文版 PDF 的排版方式。",
+    "原 PDF 有 326 页，正文可以提取。我会按原页标记排版简体译文，并附上原版图表页，方便对照书中的案例和图示。",
+    "逐页翻译已完成约四分之三，中文版的排版样张也已生成。抽查发现个别句子有误译，我会修正已发现的问题，并在交付时标明这是机器译稿。",
+    "已生成《设计师如何思考》第四版简体中文 PDF。译稿共 420 页，涵盖序言、致谢、正文 16 章、参考文献和索引，并附有可点击的章节目录和原版页码。\n\n:codex-file-citation{path=\"/Users/finn/Documents/daijioupu/output/pdf/设计师如何思考（第四版）·简体中文译稿.pdf\" purpose=\"output\"}\n\n译稿由本地模型逐页翻译，并抽查修正了部分误译，尚未经完整人工校对。原版图表页附在文末，图内文字保留英文。",
+    "我会按第四版的三部分和 16 章整理，分别列出 Lawson 的主旨和每章在追问的问题。",
+    "Bryan Lawson 在《How Designers Think》第四版里追问的是：**当需求还不完整、约束彼此冲突、可行方案又不止一个时，设计师怎样想出方案，并判断哪一个值得做？** 全书分三部分、16 章。下面的页码是书内印刷页码，章名为便于阅读的中文意译。:codex-file-citation{path=\"/Users/finn/Downloads/How Designers Think, Fourth Edition The Design Process Demystified (Bryan Lawson) .pdf\" purpose=\"source\"}\n\n## 作者的六个核心观点\n\n1. **设计既要解决问题，也要发现问题。** 任务书只是起点。草图、模型和试探性方案会暴露原先看不到的需求，并改变设计师对问题的理解。\n2. **约束既限制方案，也能启发方案。** 设计师要追问约束是谁提出的、从哪里来的、起什么作用。场地、法规、预算、住户习惯和设计师自身的偏好，都可能影响方案，但它们的分量和可协商程度不同。\n3. **设计判断涉及价值取舍。** 尺寸、造价和采光可以测量，但指标的重要性仍需要判断。一项好的设计决定，应当能说清它回应了谁的需求、优先照顾了什么，以及代价是什么。\n4. **方案往往需要整体构思。** 一次调整可能同时改善动线、采光、视线和收纳，也可能带来新的冲突。因此，逐项优化局部指标，未必能得到更好的整体方案。\n5. **设计师靠表达来推进思考。** 草图、平面、剖面和模型各自能揭示不同的问题。设计师在画图时会看到意料之外的关系，再据此调整方向。Lawson 把这种过程描述为与图纸的「对话」。\n6. **设计需要在现实条件下作出行动决定。** 方案可以继续推敲，项目却受到时间、资金和信息的限制。设计能力也包括选择合适的探索方式、暂缓某些判断，以及决定何时已有足够依据进入下一阶段。\n\n## 全书 16 章在思考什么\n\n### 第一部分　什么是设计\n\n| 章节 | 作者追问的问题 |\n|---|---|\n| **1. 导论 · p.3** | 建筑、工程、产品等领域都在做设计，它们有哪些共同的思维活动？设计在多大程度上是一项可以学习的技能？ |\n| **2. 设计师角色的变化 · p.17** | 当设计与制作分开、技术和社会分工日益复杂，设计师怎样获得过去由工匠在制作中获得的反馈？角色和责任随之发生了什么变化？ |\n| **3. 设计过程的路线图 · p.31** | 「分析 → 综合 → 评估」能解释多少真实设计行为？为什么有些建筑师会先抓住一个初始构想，再用粗方案反过来分析问题？ |\n\n### 第二部分　问题与方案\n\n| 章节 | 作者追问的问题 |\n|---|---|\n| **4. 设计问题的组成 · p.53** | 一个设计问题有多少维度？当多个要求相互牵连时，怎样理解各个局部问题与整体的关系？ |\n| **5. 测量、标准与判断 · p.63** | 哪些设计成效能够测量？当造价、便利性和其他价值彼此冲突时，设计师怎样制定评价标准并作出判断？ |\n| **6. 设计问题的模型 · p.83** | 约束来自设计师、委托方、使用者还是监管者？它源于设计内部还是外部？它涉及设计的根本目的、实际运作、形式，还是象征意义？ |\n| **7. 问题、方案与设计过程 · p.112** | 为什么问题和方案会一起变清楚？设计如何应对不确定的未来？一个方案又会怎样产生新的问题？ |\n\n### 第三部分　设计师怎样思考\n\n| 章节 | 作者追问的问题 |\n|---|---|\n| **8. 思维的类型与风格 · p.129** | 设计师怎样在发散构想、分析和判断之间切换？不同的思维方式在设计中各有什么作用？ |\n| **9. 创造性思维 · p.145** | 创意怎样出现？准备、酝酿、灵感和验证如何解释一些创造过程？创造力如何反映在实际设计里？ |\n| **10. 指导原则 · p.159** | 设计师长期持有什么信念和价值观？这些原则怎样影响他们看见哪些问题、重视哪些约束，以及偏好哪些解法？ |\n| **11. 设计策略 · p.181** | 面对复杂项目，为什么先从某个问题或构想切入？初始构想从何而来，何时该继续发展，何时该换方向？ |\n| **12. 设计战术 · p.200** | 推敲方案时，设计师实际会做哪些动作？怎样切换问题视角、并行探索不同思路，或把局部想法整合成一个方案？ |\n| **13. 设计陷阱 · p.220** | 设计师怎样被一张意象图、熟悉的类别、标志性的形式、漂亮的数字或一个好解的谜题牵着走？这些陷阱为何容易让人忽略更重要的问题？ |\n| **14. 和他人一起设计 · p.233** | 委托方、使用者和设计团队怎样共同塑造方案？不同的人对问题有不同理解时，如何形成可以一起推进的方向？ |\n| **15. 设计作为对话与感知 · p.265** | 为什么一边画一边看，会产生光靠想象时没有的发现？图纸怎样改变设计师对空间和方案的感知？ |\n| **16. 走向一个设计模型 · p.287** | 怎样把理解问题、表达情境、提出构想、协调问题与方案、评价和反思放进同一个模型？这些活动如何反复发生，又怎样影响彼此？ |\n\n如果沿着你关心的**「住宅设计师从接到需求到形成方案，脑子里到底发生了什么」**来读，我建议走 **第 6 → 7 → 11 → 12 → 15 章**。拿一个户型贯穿这几章，每章只记一个问题：**约束从哪来？第一版暴露了什么？为什么从这里切入？接下来怎么改？换一张图又看见了什么？**",
+    "我会用 PDF 技能核对这版的目录和原文，先选一个核心论点深入读，再用住宅改造和软件架构的例子检验它。",
+    "我们先精读一个能改变你看住宅方案的观点：**草图也是用来发现需求的。**\n\n在《How Designers Think》第四版第 7 章，Lawson 认为，设计问题和设计方案会在同一个过程中逐渐变清楚。业主说「我想要开放式厨房」时，已经给出了一个方案。设计师画一版真正打开的厨房，可能才发现几件事需要分别讨论：做饭的人想看见客厅里的孩子，餐厅希望借到窗边的光，另一位家人却常在客厅开视频会议。**这些需求原本被「开放」两个字包在一起，画出方案之后，才有具体的东西可谈。**\n\n对应原文是第 7 章 *Problems, Solutions and the Design Process*，重点读书内第 **117–118、123–125 页**。第 3 章第 **46 页**的图 3.6 给出了一个可以动手用的方法。:codex-file-citation{path=\"/Users/finn/Downloads/How Designers Think, Fourth Edition The Design Process Demystified (Bryan Lawson) .pdf\" purpose=\"source\"}\n\n## 先抓住一个想法，再让草图检验它\n\nLawson 在第 3 章引用 Jane Darke 对英国公共住宅建筑师的访谈。她发现，面对法规、造价、场地和社会需求交织的项目，建筑师常常很早就抓住一个相对简单的想法，例如**用连续的联排住宅提高场地利用效率**。Darke 把这个初始想法叫作 *primary generator*。它让设计师可以先画出一版，再看看这版暴露了什么。\n\n她把这个过程写成 **generator → conjecture → analysis**。拿一个虚构的普通公寓改造来走一遍：\n\n| 步骤 | 设计师会怎么做 |\n|---|---|\n| **抓住一个初始想法** | 暂定「做饭的人能看见餐桌」。这个命题足够具体，画图时能判断视线是否成立。 |\n| **画出一个可检验的方案** | 画一版完全打开的厨房，标出备餐台、餐桌、冰箱和门口。模拟一个人做饭、另一个人取东西、孩子在餐桌写作业时，三个人分别站在哪里。 |\n| **分析草图暴露的问题** | 如果站在灶台前依旧看不到餐桌，打开整面墙也未必能实现原来的想法。如果移动备餐台就能改善视线，保留部分隔断也值得画一版。 |\n\n这一轮之后，**变动的不只是平面，连设计问题也变了**。原先问的是「厨房要不要开放」，现在可以问得更具体：「备餐时需要看到哪里？哪些时候希望把声音隔开？做到这两点需要动多少地方？」有了这些问题，完全开放、局部开口和玻璃隔断才有清楚的比较依据。\n\n## 书里还有一层：方案会生成自己的问题\n\n第 7 章举了 Richard Rogers 谈蓬皮杜中心的例子。项目早期把建筑设想成一个可持续调整的容器，并探索了可移动楼板。后来，团队判断从竞赛到开馆的五年内无法把这种楼板的技术方案调试成熟，于是放弃了这项做法。\n\n这里值得停一下。**「未来需要灵活」是设计目标，「楼板可移动」是为了实现它提出的方案。** 一旦提出这个方案，团队就得处理原来的任务书里没有的问题，比如有没有足够时间验证和调试它。撤掉这个做法之后，团队仍然可以围绕灵活性继续设计。放回住宅里也是一样：「做饭时方便交流」可以保留，即使第一版的「拆掉整面墙」最后被放弃。\n\n这很像软件架构里的原型。团队说「服务要能够独立发布」，你先试拆一个模块，原型可能马上暴露共享事务、数据归属和故障恢复的难点。下一轮评审要讨论两件事：**哪些场景真的需要独立发布，以及这个拆分方案带来的成本值不值得承担。** 原型提供的证据能同时改变需求的优先级和实现方式。\n\n读这两节时，可以给自己留一条很短的设计记录：**我一开始以为要解决什么？画完第一版后，我发现还需要解决什么？** 两个答案之间的差异，就是 Lawson 所说的「发现问题」在实际设计中发生的地方。",
+    "我会优先找能看到设计推演的书，重点看设计师怎样读现场、画草图、比较方案和修改细节。",
+    "**如果只读一本，我推荐 Bryan Lawson 的《How Designers Think》。** 它最贴近你说的「像软件架构师一样思考设计」：设计师怎样从模糊的需求里找出真正的冲突，怎样用草案试探可能性，又怎样根据草案暴露的问题重新定义需求。如果想同时看**当代普通住宅的真实项目**，就搭配 Ruth Slavid 的《House Goals》。[Routledge 书目与目录](https://www.routledge.com/How-Designers-Think-The-Design-ProcessDemystified%20/Lawson/p/book/9780750660778) · [RIBA Publishing 书目与目录](https://www.routledge.com/x/x/p/book/9781914124501)\n\n| 你想看什么 | 推荐读什么 |\n|---|---|\n| **设计师怎么定义问题、做取舍** | **《How Designers Think》｜Bryan Lawson。** 从设计师的工作观察和访谈出发，讨论约束、判断标准、设计策略与常见陷阱。建议从 *Problems and Solutions* 开始，再读 *Design Strategies* 和 *Design Traps*。这本偏方法论，能帮你理解为什么设计经常在问题与方案之间来回迭代。[出版社目录](https://www.routledge.com/How-Designers-Think-The-Design-ProcessDemystified%20/Lawson/p/book/9780750660778) |\n| **真实住宅改造怎么从业主需求走到完工** | **《House Goals》｜Ruth Slavid。** 用英国住宅改造和扩建案例讲业主与建筑师如何合作，也专门讲怎样形成设计任务书。读一个案例时，先提炼原有房子的问题，再追踪建筑师做出的关键决定，比如厨房为什么要移位，这一改动如何影响采光、通行和花园的使用。[出版社目录](https://www.routledge.com/x/x/p/book/9781914124501) |\n| **建筑师怎么用草图推演空间** | **《Exercises in Architecture: Learning to Think as an Architect》｜Simon Unwin。** 这是一本动手练习册，适合选人体尺度、平面组织、平面与剖面绘图相关的练习。你会练到平面上容易忽略的东西，比如坐下来能看到什么，人站起来后视线又怎么变。[出版社试读](https://api.pageplace.de/preview/DT0400.9781000624960_A43140754/preview-9781000624960_A43140754.pdf) |\n| **住宅设计师如何判断一个空间是否舒服** | **《Home by Design》｜Sarah Susanka。** 通过普通住宅讲空间、光线和秩序。适合看门洞如何框住视线、天花高度怎样影响空间感，以及人为什么会自然地朝有光的地方走。它提供的是能用在自己方案上的具体设计判断。[作者书目](https://susanka.com/books-by-sarah-susanka/) |\n\n举个你可以带着读的例子。业主说「想要开放式厨房」，设计师可以先追问：**想让谁在做饭时和谁互动？想从哪里借光？哪些时候需要隔开油烟和噪声？** 然后画两版，一版完全打开，一版用可关闭的玻璃隔断。比较做饭、吃饭、有人在客厅开会这三个场景，才知道哪版更合适。画完也可能发现，真正的需求只是做饭时能看见孩子，而一个位置合适的开口就能解决。\n\n我会先用 **《House Goals》挑一个常见户型的改造案例**，再用 **《How Designers Think》复盘里面的两三个关键决定**。读完每个案例，试着像写架构决策记录一样写四行：原来的问题、考虑过的方案、最终取舍、这个取舍在什么条件下会改变。",
+    "我会按当代欧美住宅来选，优先找有平面图、改造案例或构造细节的书。",
+    "如果你说的「现代」是指**今天欧美常见的住宅风格**，比如简洁的空间、自然光、木材和克制的用色，我建议先读 **《Never Too Small》**。它有实际住宅照片和详细平面图，能同时看出一个家为什么有现代感，以及设计师怎么解决面积、动线和收纳的限制。[Smith Street Books](https://smithstreetbooks.com/catalogue/never-too-small/)\n\n| 书 | 最值得学什么 |\n|---|---|\n| **《Never Too Small: Reimagining Small Space Living》** — Joel Beath、Elizabeth Price | **小户型怎么设计。** 这是一本全球案例集。适合先选与你家面积接近的公寓，结合照片和平面图看：哪些功能集中到一面墙，哪些地方留空给通行和采光，家具能不能承担两种用途。[出版社书目](https://smithstreetbooks.com/catalogue/never-too-small/) |\n| **《House Goals: Design with Architects, Transform Your Home》** — Ruth Slavid | **英国建筑师怎么改造既有住宅。** 适合看联排住宅和扩建案例。读的时候追踪一个决策，比如厨房和花园为什么要重新连接，这个决定又怎样改变了餐厅的位置、人的走法和光线。[RIBA Publishing 书目与目录](https://www.routledge.com/x/x/p/book/9781914124501) |\n| **《Scandinavian Style at Home》** — Allan Torp | **北欧现代风格怎么用到日常住宅。** 按房间讲家具、色彩和材料搭配。可以拿它对照分析：同样是白墙和木地板，家具比例、材质和布置怎样让两个房间的感受不同。[Thames & Hudson](https://www.thamesandhudson.com/products/scandinavian-style-at-home) |\n| **《Residential Interior Design: A Guide to Planning Spaces》** — Maureen Mitton、Courtney Nystuen | **怎样检验一个布局是否好用。** 这是偏实务的参考书，按房间讲人体尺度、无障碍和设备条件。拿它核查案例里的厨房操作空间、家具间距和卫生间布局，很像给平面方案做一次设计评审。[Wiley 书目与目录](https://www.wiley.com/en-us/residential-interior-design-a-guide-to-planning-spaces-4th-edition-p-9781119653455) |\n| **《Architectural Detailing》** | **现代建筑的细节怎么做出来。** 适合继续追到窗墙交接、材料接缝这些节点，理解外观、性能和施工顺序如何一起决定做法。它偏建筑构造，尤其适合想从室内继续学到整栋住宅的人。[Wiley 书目与目录](https://www.wiley.com/en-fr/architectural-detailing-function-constructability-aesthetics-4th-edition-p-9781119912705) |\n\n**只选两本的话，我会选《Never Too Small》＋《Residential Interior Design》。** 前一本拿来拆案例，后一本拿来验证设计判断。比如看到一面从玄关延伸到客厅的通顶柜，可以追问：它集中了哪些功能？占掉了多少过道？门打开时会不会挡路？如果换个做法，能不能保住同样的视觉秩序？这样读，你能学到现代住宅的样子，也能看懂这个样子是怎么设计出来的。",
+    "我会按住宅设计的思考过程来选书，从理解居住需求、推敲平面和动线，到把方案落实到材料、灯光和施工细节。",
+    "如果只买一本，我推荐逯薇的**《小家大变局》**。它以中国普通住宅为背景，从一家人怎么住、户型有哪些限制出发，讨论平面布局该怎么改。如果你还想看设计如何交给施工团队，再配一本张书鸿的**《室内装修施工图设计与识图》**。这两本分别回答「为什么这么设计」和「怎么把它做出来」。[《小家大变局》简介与目录](https://www.dedao.cn/ebook/detail?id=kQX7yD4MVoN52PDAnlRdzK6qvg8XEwbAqVd3ZJjBb7rO4ypxGa9LeQm1kYng9YzK) · [机械工业出版社书目](https://www.cmpedu.com/books/book/5606975.htm)\n\n## 按设计过程读这四本\n\n| 书 | 读的时候抓住什么 |\n|---|---|\n| **《小家大变局》｜逯薇** | **从生活需求推到平面方案。** 重点看同样的面积，为什么不同家庭需要不同布局，以及设计师如何在显大、实用和适老之间做取舍。适合拿自己的户型图对照读。[简介与目录](https://www.dedao.cn/ebook/detail?id=kQX7yD4MVoN52PDAnlRdzK6qvg8XEwbAqVd3ZJjBb7rO4ypxGa9LeQm1kYng9YzK) |\n| **《住宅设计解剖书》｜增田奏** | **理解空间为什么好用。** 用手绘拆解入口、厨房、楼梯、开窗等住宅设计问题。书中有日本独栋住宅的语境，读到楼梯、庭院这类内容时，可以把重点放在背后的动线、采光和空间关系上。[简中版书目](https://library.xujc.cn/_upload/article/files/98/f0/a5531494405bb2833f9f84560d57/b1052c9c-f015-4fc2-9c60-03a37caf8264.pdf) · [原版出版社](https://www.xknowledge.co.jp/book/9784767809182) |\n| **《Interior Design Illustrated》｜Francis D. K. Ching、Corky Binggeli** | **把平面图变成可以想象的三维空间。** 结合图解看家具尺度、空间组织、光线和材料。适合在你已经能看懂布局之后读，补上「平面看着合理，人在里面会怎么感受」这一步。[Wiley 书目](https://www.wiley.com/en-us/Interior%2BDesign%2BIllustrated%2C%2B4th%2BEdition-p-9781119468530) |\n| **《室内装修施工图设计与识图》｜张书鸿** | **看设计意图如何变成施工信息。** 建议先翻最后的整套施工图和竣工照片，再回头读平面、天花、立面、剖面和节点。带着一个具体问题看，例如「平面上画了一排柜子，现场还需要知道哪些尺寸和做法？」[机械工业出版社书目与目录](https://www.cmpedu.com/books/book/5606975.htm) |\n\n如果你最感兴趣的是**建筑设计和软件设计的共同思路**，可以加读 Christopher Alexander 等人的 **《A Pattern Language》**。它把反复出现的空间问题整理成可以组合的模式，每条都讨论问题、情境和解法。先挑住宅相关的条目，比如入口过渡、窗边座位，边读边问一句：「在什么条件下这个模式才值得用？」这会比从城市规划部分顺读更贴近你的目标。[牛津大学出版社书目与预览](https://books.google.com/books/about/A_Pattern_Language.html?id=NBHRzAEACAAJ)\n\n**最值得边读边做的练习**是拿一张熟悉的户型图，把「下班到家」当作一个使用场景。画出放钥匙、换鞋、放包、把菜送进厨房的路线，然后画两个玄关布局。一个优先增加收纳，一个优先留出两人同时进门的空间。比较门扇打开后是否打架、拎菜经过时是否绕路，再给选中的方案补一张柜体立面，标出层板高度和开门方向。\n\n这个练习很像一次小型架构评审。你能追溯每个设计决定服务于谁、解决什么问题、牺牲了什么，以及施工的人需要拿到哪些信息。"
+  ]
+}

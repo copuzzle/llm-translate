@@ -1,0 +1,29 @@
+{
+  "hy-mt1.5-1.8b": {
+    "n": 40,
+    "chrF": 0.6633,
+    "charBLEU": 0.674,
+    "len_ratio": 1.019,
+    "term_retention": 0.7273,
+    "latency_median_ms": 1834.2,
+    "latency_mean_ms": 1849.6
+  },
+  "hy-mt3-1.8b": {
+    "n": 40,
+    "chrF": 0.4134,
+    "charBLEU": 0.451,
+    "len_ratio": 0.901,
+    "term_retention": 0.6818,
+    "latency_median_ms": 1880.2,
+    "latency_mean_ms": 1979.9
+  },
+  "hy-mt3-1.8b-t015": {
+    "n": 40,
+    "chrF": 0.4165,
+    "charBLEU": 0.4546,
+    "len_ratio": 0.903,
+    "term_retention": 0.6364,
+    "latency_median_ms": 1811.0,
+    "latency_mean_ms": 1930.2
+  }
+}

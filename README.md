@@ -1,0 +1,145 @@
+# PDF / EPUB 书籍翻译工作台
+
+本地简体中文书籍翻译流程，以及可复用的翻译模型评测工作台。翻译按**输入格式**组织：新书通过项目配置接入，共用模型调用、缓存、断点续跑和检查入口；评测用于比较不同模型的质量、延迟与内存，为选型提供依据。
+
+| 输入 | 工作方式 | 默认输出 |
+|---|---|---|
+| 有文字层的 PDF | 按页提取 → 翻译 → 中文排版 → 附原版图表页 | HTML + PDF |
+| EPUB 2 / EPUB 3 | 发现 OPF 与阅读顺序 → 结构化提取 → 翻译 → 回填、保留资源 | EPUB，可选转换 PDF |
+
+扫描 PDF 会列为待 OCR 页，当前不包含自动整书 OCR。仅支持无加密、可解析的 EPUB；复杂版式仍需人工验证。现有两本书是配置与缓存复用示例，公共流程不依赖它们。
+
+## 环境与安装
+
+- Python 3.11+，当前基线为 Python 3.13 / macOS ARM64。
+- 模型运行时与权重放在共享 llama 目录 `../llama/`，不在本仓库；默认运行时为 llama.cpp b13043。
+- PDF 排版依赖本机 Chrome；EPUB 转 PDF 依赖 Calibre；图内 OCR 辅助依赖 macOS Swift / Vision。
+
+```bash
+make setup
+# 等价于：
+# python3 -m venv .venv
+# .venv/bin/python -m pip install -r requirements.txt
+```
+
+## 快速开始
+
+先启动书籍翻译的默认模型 HY-MT1.5-1.8B（`:18265`）：
+
+```bash
+./scripts/model_ctl.sh start hy-mt1.5-1.8b
+# 旧入口仍兼容：./scripts/start_model.sh
+```
+
+另一个终端：
+
+```bash
+.venv/bin/python -m booktranslate init '/absolute/path/book.epub' --project projects/my-book --title '书名·简体中文译稿'
+.venv/bin/python -m booktranslate prepare projects/my-book/project.json
+.venv/bin/python -m booktranslate status projects/my-book/project.json
+.venv/bin/python -m booktranslate translate projects/my-book/project.json --limit 3
+.venv/bin/python -m booktranslate build projects/my-book/project.json --preview
+.venv/bin/python -m booktranslate audit projects/my-book/project.json --preview
+```
+
+PDF 用法相同，`init` 自动识别格式。去掉 `--limit` 翻译剩余内容；去掉 `--preview` 构建完整译稿。PDF 构建需要 Chrome；EPUB 转 PDF 使用 Calibre，可用 `python -m booktranslate export-pdf` 或 `scripts/epub_pdf.sh`。
+
+## 模型管理
+
+`benchmark/models.json` 是唯一的模型注册表（label / gguf / port / context / slots / kind / params）。`scripts/model_ctl.sh` 按注册表统一启停，不再需要手工拼 llama-server 参数：
+
+```bash
+./scripts/model_ctl.sh start <key>     # 启动
+./scripts/model_ctl.sh stop <key>      # 按端口停止
+./scripts/model_ctl.sh status          # 查看端口、文件大小、RSS/footprint
+./scripts/model_ctl.sh mem [<key>...]  # 记录内存占用
+make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口）
+```
+
+| key | 角色 | 请求形态 | 端口 |
+|---|---|---|---|
+| `hy-mt1.5-1.8b` | 书籍翻译默认模型 | `completion` | 18265 |
+| `hy-mt3-7b` | 评测候选，质量最佳 | `chat` | 18266 |
+| `hy-mt3-1.8b` | 同规模对照 | `chat` | 18268 |
+| `qwen3.5-9b-judge` | 盲评裁判（默认） | `judge` / chat | 18267 |
+| `qwen3-8b-judge` | 旧裁判，用于复现历史结论 | `judge` / chat | 18269 |
+
+`hy-mt3-7b-t015`、`hy-mt3-1.8b-t015` 是 temperature=0.15 的实验变体，与基座共用权重和端口，不能和基座同时启动。
+
+⚠️ 一次只启动需要的服务。M2 Pro / 32GB 上同时常驻多个大模型会耗尽 Metal 显存，推理时报 `Compute error`（日志中为 `Insufficient Memory`），容易被误判成模型损坏。启动全部模型时用 `make model-up` 前先确认内存。
+
+权重统一存放在 `../llama/models/`（官方文件名，清单见该目录 `MANIFEST.json`）；运行时在 `../llama/runtime/llama-b13043/`，旧版 b12803 保留用于回滚。可用 `LLAMA_HOME`、`LLAMA_SERVER`、`LLAMA_MODELS_DIR` 覆盖路径，详见[来源与运行环境](docs/来源与运行环境.md)。
+
+## 模型评测
+
+评测语料固定为 40 段技术英文（16 短 / 16 中 / 8 长，附人工参考），以盲评为主要判据：中性裁判对 A/B 随机排序，两轮交换顺序，只统计两轮偏好一致的“一致胜出”。chrF / charBLEU / 术语保留只作记录——参考译文来自旧模型修订版，指标存在系统性偏差。
+
+```bash
+./scripts/model_ctl.sh start hy-mt1.5-1.8b
+./scripts/model_ctl.sh start hy-mt3-7b
+
+.venv/bin/python -m benchmark run hy-mt1.5-1.8b hy-mt3-7b \
+  --out benchmark/results/<run>/results.json
+.venv/bin/python -m benchmark judge hy-mt1.5-1.8b hy-mt3-7b \
+  --results benchmark/results/<run>/results.json
+.venv/bin/python -m benchmark report benchmark/results/<run>/results.json
+./scripts/model_ctl.sh mem hy-mt1.5-1.8b hy-mt3-7b
+```
+
+完整流程、新增模型接入和参数覆盖见[评测工作台](benchmark/README.md)，历史结论见[结果归档](benchmark/results/README.md)。
+
+2026-12-07 的主要结论：
+
+- **Hy-MT3-7B 明显优于 HY-MT1.5-1.8B**：旧裁判 Qwen3-8B 下 18:8，新裁判 Qwen3.5-9B 下 24:5，两轮方向一致；延迟仍在秒级。
+- **同规模换代不足以单独替换**：旧裁判下 Hy-MT3-1.8B 对 HY-MT1.5-1.8B 为 12:14，另有 12 段两轮不一致，基本打平。
+- **裁判已从 Qwen3-8B 升级为 Qwen3.5-9B**；不同裁判下的胜负数不可直接跨表比较。
+- 书籍翻译流程目前仍发送 HY-MT1.5 原生 `/completion` 提示格式。切换到 Hy-MT3 的 chat 模板需要同时修改请求格式和采样参数，尚未设为默认。
+
+## 文档
+
+- [使用文档](docs/使用文档.md)：统一命令、项目配置、缓存和排错。
+- [PDF 流程](docs/PDF流程.md)：文字提取、扫描页处理、图表与分页。
+- [EPUB 流程](docs/EPUB流程.md)：OPF、导航、代码/公式/链接保护与结构检查。
+- [架构与质量控制](docs/流程与质量控制.md)：公共模块、格式适配器、测试和限制。
+- [历史来源与迁移](docs/来源与运行环境.md)：两次原实践的来源、运行环境和权重清单。
+- [示例项目](examples/README.md)：迁入的两本书如何作为格式实例复用。
+- [模型评测](benchmark/README.md)：可复用的翻译模型迭代评测；[结果归档](benchmark/results/README.md)。
+
+## 项目结构
+
+```text
+booktranslate/        核心包：配置、缓存、模型请求、断点续跑
+  formats/            PDF / EPUB 格式适配器（prepare/build/audit）
+benchmark/            模型评测工作台：语料、运行器、指标、盲评裁判、内存测量
+  models.json         模型注册表（新增模型只改这里）
+  corpus/             固定评测语料（含人工参考）
+  results/            历史评测结果 + 内存数据（归档，入 Git）
+runtime/              本机运行环境记录（pip-freeze）与服务日志（不入 Git）
+templates/            可复用的 PDF / EPUB 默认配置
+projects/             新书项目，自行创建，默认不入 Git
+examples/             两种格式的现有书籍配置示例
+books/                已迁入的书籍数据、人工修订与历史成品
+scripts/
+  model_ctl.sh        模型服务统一管理（start/stop/status/mem）
+  start_model.sh      旧版 HY-MT1.5 单模型启动入口（保留兼容）
+  start_qwen35_chat.sh 历史脚本：Qwen3.5 Q4 下载与启动
+  epub_pdf.sh         EPUB → PDF（Calibre）
+  status.py           批量查看示例项目状态
+archive/              原始脚本及被替换的专用脚本，只作历史追溯
+provenance/           来源记录、迁移清单与验证记录
+tests/                与书名无关的流程集成测试
+docs/history/         旧版整理文档，非当前操作入口
+pyproject.toml        包元数据、依赖与命令入口
+Makefile              常用任务（setup/test/model-*/bench-*）
+```
+
+## 验证与备份
+
+```bash
+make test
+# 等价于：.venv/bin/python -m unittest discover -s tests -v
+```
+
+测试使用临时生成的 PDF/EPUB 和本地假模型服务，不调用真实模型。大型输入、缓存、输出、二进制及 `.venv` 被 Git 忽略；备份时需另外包含输入、项目配置、cache、人工修订、work 和 output，离线运行还需保存模型权重与运行时目录。
+
+模型权重不放在本仓库，统一存在共享的 llama 目录 `../llama/models/`（清单与来源见该目录 `MANIFEST.json`）；本仓库只登记官方文件名，可用 `LLAMA_MODELS_DIR` 整体搬迁权重目录。

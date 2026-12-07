@@ -1,0 +1,54 @@
+{
+  "format": "pdf",
+  "source": "../books/lawson/input/source.pdf",
+  "title": "设计师如何思考（第四版）·简体中文译稿",
+  "target_language": "zh-CN",
+  "work": "../books/lawson/workflow/work",
+  "cache": "../books/lawson/workflow/cache",
+  "output": "../books/lawson/workflow/output",
+  "terms": {},
+  "overrides": {},
+  "model": {
+    "url": "http://127.0.0.1:18265/completion",
+    "workers": 4,
+    "max_tokens": 2500,
+    "temperature": 0.15,
+    "chunk_chars": 2300,
+    "retries": 3
+  },
+  "pdf": {
+    "crop": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "ignore_patterns": [],
+    "skip_pages": [
+      1
+    ],
+    "join_lines": true,
+    "figure_appendix": true,
+    "headings": {
+      "11": "导论",
+      "25": "设计师角色的变化",
+      "39": "设计过程的路线图",
+      "60": "设计问题的组成",
+      "70": "测量、标准与判断",
+      "90": "设计问题的模型",
+      "119": "问题、方案与设计过程",
+      "135": "思维的类型与风格",
+      "151": "创造性思维",
+      "165": "指导原则",
+      "187": "设计策略",
+      "206": "设计战术",
+      "226": "设计陷阱",
+      "239": "和他人一起设计",
+      "271": "设计作为对话与感知",
+      "293": "走向一个设计模型",
+      "311": "参考文献",
+      "318": "索引"
+    },
+    "text_source": "../books/lawson/work/pages.json"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "hy-mt1.5-1.8b": {
+    "n": 40,
+    "chrF": 0.6783,
+    "charBLEU": 0.6885,
+    "len_ratio": 1.018,
+    "term_retention": 0.7727,
+    "latency_median_ms": 1620.0,
+    "latency_mean_ms": 1827.3
+  },
+  "hy-mt3-7b": {
+    "n": 40,
+    "chrF": 0.3922,
+    "charBLEU": 0.4265,
+    "len_ratio": 0.897,
+    "term_retention": 0.5909,
+    "latency_median_ms": 2845.8,
+    "latency_mean_ms": 2911.1
+  },
+  "hy-mt3-7b-t015": {
+    "n": 40,
+    "chrF": 0.3855,
+    "charBLEU": 0.4154,
+    "len_ratio": 0.897,
+    "term_retention": 0.5455,
+    "latency_median_ms": 2664.1,
+    "latency_mean_ms": 2601.4
+  },
+  "hy-mt3-1.8b": {
+    "n": 40,
+    "chrF": 0.4159,
+    "charBLEU": 0.4553,
+    "len_ratio": 0.913,
+    "term_retention": 0.6364,
+    "latency_median_ms": 1624.4,
+    "latency_mean_ms": 1905.8
+  },
+  "hy-mt3-1.8b-t015": {
+    "n": 40,
+    "chrF": 0.4195,
+    "charBLEU": 0.4573,
+    "len_ratio": 0.905,
+    "term_retention": 0.6818,
+    "latency_median_ms": 1628.2,
+    "latency_mean_ms": 1951.2
+  }
+}

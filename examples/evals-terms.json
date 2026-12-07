@@ -1,0 +1,20 @@
+{
+  "failure mode": "失败模式",
+  "failure modes": "失败模式",
+  "trace": "执行轨迹",
+  "traces": "执行轨迹",
+  "rubric": "评判标准",
+  "rubrics": "评判标准",
+  "faithfulness": "忠实性",
+  "ground truth": "真实标签",
+  "LLM-as-judge": "大模型评委",
+  "golden dataset": "黄金测试集",
+  "reference-free": "无参考答案",
+  "reference-based": "有参考答案",
+  "agent": "智能体",
+  "agents": "智能体",
+  "criteria drift": "标准漂移",
+  "open coding": "开放编码",
+  "axial coding": "轴心编码",
+  "held-out": "留出"
+}

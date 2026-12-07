@@ -1,0 +1,101 @@
+[
+  {
+    "key": "e2efe00438f343f1be6355d0",
+    "missing_numbers": {
+      "5": 1
+    },
+    "source": "Chapter 5. Implementing Automated Evaluators",
+    "translation": "第五章. 实现自动化评估器"
+  },
+  {
+    "key": "cb6bf30f65c6984ceeac20f5",
+    "missing_numbers": {
+      "1": 1
+    },
+    "source": "Approach 1: Logprobs for classification tasks",
+    "translation": "方法一：用于分类任务的 Logprobs"
+  },
+  {
+    "key": "07b6d311bf48a383c1dae5ac",
+    "missing_numbers": {
+      "2": 1,
+      "1": 1
+    },
+    "source": "Do not rely on majority voting to fix the rubric. Voting can resolve individual label disagreements, but voting does not improve the rubric. If three annotators vote 2-1 on a trace, you have resolved that trace but learned nothing about why they disagreed. Use voting only as a last resort for finalizing labels after the rubric is stable.",
+    "translation": "请不要依赖多数投票来修正评判标准。虽然投票可以解决个别标注上的分歧，但投票并不能改善评判标准本身。如果三位注释者对某个执行轨迹的标注意见不一致，那么你就只能确定该执行轨迹的标注结果，但却无法了解他们为何会有不同的看法。因此，只有在评判标准确定之后，才应该使用投票方式来最终确定标注结果。"
+  },
+  {
+    "key": "a5c6d3704c370757e6b6696e",
+    "missing_numbers": {
+      "3": 1
+    },
+    "source": "Listing record in the database says \"2 bed, 1 bath.\" Assistant's draft email describes the home as a \"spacious 3-bedroom with a renovated second bath.\"",
+    "translation": "数据库中的 listing 记录显示：“2间卧室，1个浴室”。助理的电子邮件描述中称，这栋房子是一个“宽敞的三居室住宅，第二间浴室已经翻新过了”。"
+  },
+  {
+    "key": "e9f3e9c403e67b4614239f10",
+    "missing_numbers": {
+      "1990": 1
+    },
+    "source": "These rank documents by how many words they share with the query. The standard algorithm is BM25 (ZXQ000QXZ), a classic keyword-matching method from information retrieval that has been around since the 1990s and still works well. Keyword methods are fast and effective when the terminology is stable, but they miss anything that is phrased differently from the query.",
+    "translation": "这些方法根据文档与查询共享词语的情况对文档排序。标准算法是 BM25（ZXQ000QXZ），这是信息检索领域的经典关键词匹配方法，从 20 世纪 90 年代沿用至今，效果依然不错。术语稳定时，关键词方法快速有效，但会漏掉那些与查询措辞不同的内容。"
+  },
+  {
+    "key": "c1d2358e19de1759f81a792d",
+    "missing_numbers": {
+      "5": 1
+    },
+    "source": "That said, we generally recommend binary Pass/Fail labels over ordinal scales. With a 5-point scale, you have to define what distinguishes a 3 from a 4, and annotators often have different intuitions about these boundaries. Binary labels force you to make one clear decision: does this trace meet the bar or not? If your application is mature enough that you want finer-grained quality distinctions (say, you are prioritizing which acceptable responses to improve further), ordinal scales can be useful. But start with binary labels until you have a specific reason to need more granularity.",
+    "translation": "也就是说，我们通常建议使用二进制式的通过/失败标签，而不是序数标度。在五点标度中，你必须明确界定3与4之间的区别，而注释者往往对这些界限有不同的理解。二进制标签迫使你做出一个明确的决定：这条轨迹是否达到了标准？如果你的应用程序已经足够成熟，以至于你需要更细致的质量区分（比如，你需要优先考虑哪些可接受的响应需要进一步改进），那么序数标度就很有用。但在没有特殊理由需要更高粒度的情况下，还是先使用二进制标签吧。"
+  },
+  {
+    "key": "559c3d25135aa4455c65b180",
+    "missing_numbers": {
+      "585": 1
+    },
+    "source": "User asked, \"what's a good offer price for 142 Oak St?\" Assistant answered \"$585k\" with no comps lookup or market analysis tool call in the trace.",
+    "translation": "用户问：“142 Oak St 的合适出价是多少？”助手回答“58.5 万美元”，但执行轨迹中没有查找可比成交房源，也没有调用市场分析工具。"
+  },
+  {
+    "key": "82ef666f196be399d774a266",
+    "missing_numbers": {
+      "3": 1,
+      "600": 1
+    },
+    "source": "This tuple describes a case where an investor is searching for properties, but the request is underspecified or vague. From this tuple, you might generate a query like: \"Look up showings for good properties in San Mateo County.\" A different tuple with a first-time buyer and a specific scenario might yield: \"Find 3-bedroom homes under $600k near downtown that allow pets.\"",
+    "translation": "这个维度组合描述的是投资者寻找房产，但请求不够具体或含糊的情况。基于这个组合，可以生成这样的查询：“查找圣马特奥县优质房源的看房安排。”另一个包含首次购房者和具体情境的组合，则可能生成：“寻找市中心附近、价格低于 60 万美元、允许养宠物的三居室房屋。”"
+  },
+  {
+    "key": "8015f94444dbe42e66727ac2",
+    "missing_numbers": {
+      "600": 1
+    },
+    "source": "Find me 3-bedroom homes under $600k near downtown.",
+    "translation": "请帮我找到位于市中心附近、拥有3个卧室且房价在60万美元以下的房屋。"
+  },
+  {
+    "key": "d383c301ca7d09cfbc48e55a",
+    "missing_numbers": {
+      "2": 1
+    },
+    "source": "Chapter 2. LLMs and Evaluation Basics",
+    "translation": "第二章. LLM与评估基础"
+  },
+  {
+    "key": "f318b06fc4eb417568e17d5c",
+    "missing_numbers": {
+      "4": 1
+    },
+    "source": "Chapter 4. Collaborative Evaluation Practices",
+    "translation": "第四章 协作评估实践"
+  },
+  {
+    "key": "68587a0addaee2eaa9111ba5",
+    "missing_numbers": {
+      "3": 1,
+      "600": 1
+    },
+    "source": "User asked for \"3-bedroom homes under $600k near downtown that allow pets.\" Assistant generated SQL with filters on price and bedroom count, returned 2 listings, and drafted an email to the client.",
+    "translation": "用户询问了“位于市中心、房价不超过60万美元且允许养宠物的三居室住宅”。助手根据价格和卧室数量进行了筛选，找到了2套符合条件的房源，并起草了给客户的电子邮件。"
+  }
+]

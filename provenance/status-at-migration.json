@@ -1,0 +1,16 @@
+{
+  "lawson": {
+    "source_pages": 326,
+    "missing_pages": []
+  },
+  "evals": {
+    "blocks": 2729,
+    "unique_blocks": 2526,
+    "cached_body_blocks": 626,
+    "missing_body_blocks": 1900,
+    "missing_example_texts": 65,
+    "cache_entries": 709,
+    "invalid_cache": [],
+    "note": "TOC/link labels are separate; final build and audit are still required."
+  }
+}

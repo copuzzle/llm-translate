@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-01",
+  "architecture": "shared core with PDF and EPUB format adapters; books retained as example data/configs",
+  "tests": {
+    "command": ".venv/bin/python -m unittest discover -s tests -v",
+    "passed": 6,
+    "failed": 0,
+    "model": "local test HTTP server, no real book translation"
+  },
+  "epub_example": {
+    "output": "/Users/finn/Documents/ChatGPT/translate/examples/../books/evals/workflow/output/preview.epub",
+    "stats": {
+      "pre": 29,
+      "code": 1987,
+      "math": 85,
+      "svg": 0,
+      "anchors": 1430
+    },
+    "issues": [],
+    "numeric_review": 8
+  },
+  "pdf_generic": {
+    "audit": {
+      "output": "/Users/finn/Documents/ChatGPT/translate/.validation/pdf-generic/output/translated.pdf",
+      "pages": 2,
+      "issues": [],
+      "note": "Visual review and semantic review are still required"
+    },
+    "visual_review": "Rendered cover and Chinese body page were inspected; no missing glyphs, clipping or overlaps observed."
+  },
+  "examples": {
+    "lawson": {
+      "format": "pdf",
+      "tasks": 325,
+      "unique_tasks": 325,
+      "ready": 325,
+      "missing": 0,
+      "invalid": [],
+      "needs_ocr": [],
+      "complete": true
+    },
+    "evals": {
+      "format": "epub",
+      "tasks": 4281,
+      "unique_tasks": 2867,
+      "ready": 789,
+      "missing": 2078,
+      "invalid": [],
+      "needs_ocr": [],
+      "complete": false
+    }
+  },
+  "syntax_checks": [
+    "Python compileall: passed",
+    "bash -n: passed"
+  ],
+  "limits": [
+    "No full-book retranslation or semantic proofreading",
+    "PDF scan OCR requires external text or explicit skip",
+    "EPUB PDF export still requires visual review",
+    "Original data and outputs preserved; current workflow output is separate"
+  ]
+}

@@ -1,0 +1,68 @@
+# 模型评测工作台（benchmark）
+
+可复用的翻译模型迭代评测工具：语料固定、配置驱动、盲评消除位置偏差、结果+内存归档。
+
+## 快速开始
+
+```bash
+# 0) 启动被测模型（注册表在 models.json）
+./scripts/model_ctl.sh start hy-mt1.5-1.8b
+./scripts/model_ctl.sh start hy-mt3-7b
+
+# 1) 重建语料（从 books/*/cache 抽样，seed 固定可复现）
+.venv/bin/python -m benchmark corpus
+
+# 2) 跑译文 + 延迟
+.venv/bin/python -m benchmark run hy-mt1.5-1.8b hy-mt3-7b --out benchmark/results/<run>/results.json
+
+# 3) 盲评（中性裁判，两轮交换顺序，只统计一致偏好）
+.venv/bin/python -m benchmark judge hy-mt1.5-1.8b hy-mt3-7b --results benchmark/results/<run>/results.json
+
+# 4) 汇总报告
+.venv/bin/python -m benchmark report benchmark/results/<run>/results.json
+
+# 5) 记录内存
+.venv/bin/python -m benchmark mem hy-mt1.5-1.8b hy-mt3-7b
+```
+
+## 接入一个新模型（迭代新模型时只做这三步）
+
+1. 把权重放进共享 llama 目录 `../llama/models/`（**保持上游官方文件名**），在 `models.json` 增加一项
+   （label/gguf/port/context/kind/params）；`gguf` 只写文件名，目录由 `LLAMA_MODELS_DIR` 决定。
+2. `./scripts/model_ctl.sh start <新key>` 启动。
+3. 跑上面第 2–4 步，与基线（如 `hy-mt1.5-1.8b`）对比。
+
+国内从 ModelScope 下载（比 HF 快，支持断点续传）：
+
+```bash
+cd ~/Documents/ChatGPT/llama/models
+curl -L -C - -o Qwen3.5-9B-Q5_K_M.gguf \
+  https://modelscope.cn/models/unsloth/Qwen3.5-9B-GGUF/resolve/master/Qwen3.5-9B-Q5_K_M.gguf
+shasum -a 256 Qwen3.5-9B-Q5_K_M.gguf   # 与站点 X-Linked-Etag 对照
+```
+
+`kind` 有两种请求形态：
+- `completion`：原始 prompt（HY-MT1.5 的 `<|hy_User|>…<|hy_Assistant|>` 原生格式）
+- `chat`：`/v1/chat/completions`（Hy-MT3 等 chat 模板模型）
+- `judge`：同样是 chat 请求，但走 `/v1/chat/completions` 且由 `benchmark/judge.py` 调用。
+  思考开关写在注册表里：老 Qwen3 用 `"no_think": true`（prompt 末尾加 `/no_think`），
+  Qwen3.5+ 用 `"chat_template_kwargs": {"enable_thinking": false}`（走 chat 模板参数）。
+
+## 评测方法要点
+
+⚠️ **一次只跑必要的 server**：M2 Pro / 32GB 上同时常驻 5 个大模型会耗尽 Metal 显存，
+推理时报 `Compute error`（日志里是 `Insufficient Memory`），容易误判成模型损坏。
+`make model-up` 会启全部，内存不够时用 `MODEL=<key>` 单个启。
+
+- **语料**：40 段技术英文 + 人工参考，`corpus/testset.jsonl`（可 `--seed` 重建）。
+- **指标**：chrF / charBLEU / 术语保留 / 长度比 / 延迟。
+  ⚠️ 参考译文来自旧模型修订版，chrF/BLEU 有系统性偏差；术语保留把"LLM→大语言模型"
+  合法翻译计为丢失。**以盲评（judge）为主要判据，其余仅供记录。**
+- **盲评**：中性裁判（默认 Qwen3.5-9B，Q5_K_M，关闭思考）对 A/B 随机排序判优劣，两轮交换顺序，
+  只统计两轮都偏好同一模型的"一致胜出"，消除位置偏差。旧裁判 Qwen3-8B 仍保留在注册表
+  （`qwen3-8b-judge`），需要复现历史结论时用 `--judge qwen3-8b-judge`。
+
+## 结果归档
+
+每次评测在 `results/<run-id>/` 下保存 `results.json`（逐段译文+延迟）、
+`judge_verdicts.json`（盲评明细）、`summary.json`（汇总）。历史结论见 `results/README.md`。

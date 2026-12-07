@@ -1,0 +1,762 @@
+[
+  {
+    "id": 1,
+    "source": "A good first draft prompt usually includes:",
+    "reference": "一个好的初稿提示通常会包括：",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "一个好的初稿提示通常包括：",
+      "latency_ms": 701.8
+    },
+    "hy-mt3-7b": {
+      "translation": "一个好的初稿提示通常包括：",
+      "latency_ms": 2376.0
+    },
+    "hy-mt3-7b-t015": {
+      "id": 1,
+      "translation": "一个好的初稿提示通常包括：",
+      "latency_ms": 822.7
+    }
+  },
+  {
+    "id": 2,
+    "source": "Medium Effort: Changing How the Agent Works",
+    "reference": "中等努力：改变智能体的运作方式",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "中等努力：改变代理人的工作方式",
+      "latency_ms": 499.8
+    },
+    "hy-mt3-7b": {
+      "translation": "中等难度：改变智能体的工作方式",
+      "latency_ms": 1125.3
+    },
+    "hy-mt3-7b-t015": {
+      "id": 2,
+      "translation": "中等难度：改变智能体的工作方式",
+      "latency_ms": 773.8
+    }
+  },
+  {
+    "id": 3,
+    "source": "The LLM Evaluation Guidebook",
+    "reference": "LLM评估指南",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "LLM评估指南",
+      "latency_ms": 1240.6
+    },
+    "hy-mt3-7b": {
+      "translation": "大语言模型评估指南",
+      "latency_ms": 998.9
+    },
+    "hy-mt3-7b-t015": {
+      "id": 3,
+      "translation": "大语言模型评估指南",
+      "latency_ms": 714.4
+    }
+  },
+  {
+    "id": 4,
+    "source": "Despite 85% raw agreement, the Kappa is only 0.48 (moderate agreement). Much of the apparent agreement was due to both annotators favoring Pass.",
+    "reference": "尽管有 85% 的吻合度，但 Kappa 值仅为 0.48（中等吻合度）。这种表面上的吻合度很大程度上是由于两位注释者都倾向于选择 “Pass”。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "尽管有 85% 的准确率，但 Kappa 值仅为 0.48（属于中等一致性的水平）。这种表面上的一致性，很大程度上是由于两位注释者都倾向于选择 “通过” 这一选项所导致的。",
+      "latency_ms": 2225.2
+    },
+    "hy-mt3-7b": {
+      "translation": "尽管原始一致性达85%，但Kappa值仅为0.48（中等一致性）。大部分表面一致性源于两位标注者均倾向于Pass。",
+      "latency_ms": 3004.6
+    },
+    "hy-mt3-7b-t015": {
+      "id": 4,
+      "translation": "尽管原始一致性达85%，Kappa值仅为0.48（中等一致性）。大部分表面一致性源于两位标注者均倾向于Pass。",
+      "latency_ms": 1563.7
+    }
+  },
+  {
+    "id": 5,
+    "source": "Frameworks like LangChain, LlamaIndex, and AutoGPT wrap this pattern with additional features such as memory, planning strategies, and error handling. When reading blog posts or papers about agents, it is easy to feel overwhelmed with jargon and seemingly complex ideas. But the idea is simple: an agent loop is just repeated LLM calls that decide, step by step, whether to generate text, retrieve information, call a tool, or stop when the task is complete. (Recall that we defined \"agent\" broadly in ZXQ000QXZ to include even a single LLM call; the loop pattern is the most complex form an agent can take.)",
+    "reference": "像 LangChain、LlamaIndex 和 AutoGPT 这样的框架，会为这种模式添加额外的功能，比如内存管理、规划策略以及错误处理。在阅读关于智能体的博客文章或论文时，很容易会被复杂的术语和概念所困扰。但实际上，这个概念很简单：智能体循环其实就是重复调用 LLM，逐步决定是生成文本、检索信息、调用工具，还是在任务完成后停止。（回想一下，我们在 ZXQ000QXZ 中广泛定义了“智能体”，甚至包括单个 LLM 的调用；而这种循环模式就是智能体所能采取的最复杂的形式。）",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "像 LangChain、LlamaIndex 和 AutoGPT 这样的框架，为这种模式添加了额外的功能，比如内存管理、规划策略以及错误处理。在阅读关于智能体的博客文章或论文时，很容易会被复杂的术语和概念所困扰。但实际上，这个概念很简单：智能体循环其实就是重复调用 LLM，逐步决定是生成文本、检索信息、调用工具，还是在任务完成之后停止操作。（回想一下，我们在 ZXQ000QXZ 中对“智能体”的定义非常宽泛，甚至包括单个 LLM 的调用行为；而循环模式则是智能体最复杂的形式。）",
+      "latency_ms": 3525.8
+    },
+    "hy-mt3-7b": {
+      "translation": "LangChain、LlamaIndex 和 AutoGPT 等框架会为这一模式添加记忆、规划策略和错误处理等额外功能。阅读关于智能体的博客文章或论文时，很容易被术语和看似复杂的概念弄得不知所措。但这个思路其实很简单：智能体循环不过是重复调用大语言模型，逐步骤决定是生成文本、检索信息、调用工具，还是在任务完成时停止。（请回想一下，我们在 ZXQ000QXZ 中对“智能体”的定义较为宽泛，甚至包括单次大语言模型调用；循环模式正是智能体所能采取的最复杂形式。）",
+      "latency_ms": 6165.2
+    },
+    "hy-mt3-7b-t015": {
+      "id": 5,
+      "translation": "LangChain、LlamaIndex 和 AutoGPT 等框架会为这一模式添加记忆、规划策略和错误处理等额外功能。在阅读关于智能体的博客文章或论文时，很容易被术语和看似复杂的概念弄得不知所措。但核心思想很简单：智能体循环不过是重复的 LLM 调用，它会一步步决定是生成文本、检索信息、调用工具，还是在任务完成时停止。（请回想一下，我们在 ZXQ000QXZ 中对“智能体”的定义较为宽泛，甚至包括单次 LLM 调用；循环模式是智能体所能采取的最复杂形式。）",
+      "latency_ms": 5084.4
+    }
+  },
+  {
+    "id": 6,
+    "source": "In the email summarizer, retrieval might bring in prior messages from the same sender or related support tickets. That way, the model can understand the new message in light of past correspondence, for example, recognizing that \"I still can't log in\" refers to an ongoing password reset issue.",
+    "reference": "在邮件摘要生成器中，检索功能可能会带来来自同一发件人的先前消息，或者相关的支持工单。这样一来，模型就可以根据过去的通信内容来理解新发送的消息。例如，当看到“我仍然无法登录”这样的消息时，模型就能意识到这指的是一个持续的密码重置问题。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "在邮件摘要生成器中，检索功能可能会带来来自同一发件人之前的消息，或者与相关支持问题相关的信息。通过这种方式，模型可以基于过去的通信内容来理解新的消息。例如，当看到“我仍然无法登录”这样的消息时，模型就能意识到这其实是一个关于密码重置的问题。",
+      "latency_ms": 2120.5
+    },
+    "hy-mt3-7b": {
+      "translation": "在邮件摘要器中，检索可能会引入来自同一发件人的过往消息或相关的支持工单。这样一来，模型便能结合以往的通信来理解新消息，例如识别出“我还是无法登录”指的是持续存在的密码重置问题。",
+      "latency_ms": 2993.6
+    },
+    "hy-mt3-7b-t015": {
+      "id": 6,
+      "translation": "在邮件摘要器中，检索可能会引入来自同一发件人的过往消息或相关的支持工单。这样一来，模型就能结合以往的通信来理解新消息，例如识别出“我还是无法登录”指的是持续存在的密码重置问题。",
+      "latency_ms": 2239.9
+    }
+  },
+  {
+    "id": 7,
+    "source": "The third gulf is between the data your system sees and how the LLM generalizes to it. Even if you have a solid grasp of your inputs and have written a clear, well-scoped prompt, the LLM is still prone to errors. LLMs are not perfect, and they will make mistakes.",
+    "reference": "第三个差距在于，你的系统所看到的数据与 LLM 对这些数据的处理方式之间存在着差异。即使你对输入数据有充分的了解，并且编写了清晰、详细的提示语，LLM 仍然容易出错。LLM 并不完美，它们会犯错误。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "第三个矛盾在于，系统所看到的数据与 LLM 对这些数据的处理方式之间存在差距。即便你对输入数据有充分的了解，并且编写了清晰、详细的提示语，LLM 仍然容易出错。LLM 并不完美，它们会犯错误。",
+      "latency_ms": 2409.6
+    },
+    "hy-mt3-7b": {
+      "translation": "第三个鸿沟存在于你的系统所看到的数据与大语言模型如何将其泛化处理之间。即使你扎实地掌握了输入内容，并编写了清晰、范围明确的提示词，大语言模型仍容易出错。大语言模型并不完美，它们会犯错。",
+      "latency_ms": 2783.3
+    },
+    "hy-mt3-7b-t015": {
+      "id": 7,
+      "translation": "第三个鸿沟在于你的系统所看到的数据与大语言模型如何将其泛化处理之间的差距。即使你对输入有扎实的理解，并且编写了清晰、范围明确的提示词，大语言模型仍然容易出错。大语言模型并不完美，它们会犯错误。",
+      "latency_ms": 2463.8
+    }
+  },
+  {
+    "id": 8,
+    "source": "sql query dropped the pet-friendly filter even though the user explicitly asked for it; downstream listings and email all silently miss the constraint",
+    "reference": "尽管用户明确提出了对宠物友好的过滤要求，但 SQL 查询仍然取消了这一过滤条件。下游的列表和电子邮件通知都完全没有考虑到这一限制条件。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "尽管用户明确提出了对宠物友好的过滤要求，但 SQL 查询仍然取消了这一过滤条件。下游的列表和电子邮件通知都完全忽略了这一限制条件。",
+      "latency_ms": 22117.5
+    },
+    "hy-mt3-7b": {
+      "translation": "SQL 查询移除了宠物友好筛选条件，尽管用户明确要求保留该条件；下游列表和邮件均静默地遗漏了该约束。",
+      "latency_ms": 7208.1
+    },
+    "hy-mt3-7b-t015": {
+      "id": 8,
+      "translation": "SQL 查询移除了宠物友好筛选条件，尽管用户明确要求保留该条件；下游房源列表和邮件均静默地遗漏了该约束。",
+      "latency_ms": 1616.4
+    }
+  },
+  {
+    "id": 9,
+    "source": "Repeat the process: select new examples, label independently, measure IAA per criterion, and revise. Continue until agreement reaches acceptable levels, typically a Cohen's Kappa of 0.6 or higher for each criterion you care about.",
+    "reference": "重复这个过程：选择新的样本，独立地进行标记，根据标准来衡量 IAA 的值，并进行修正。继续这样做，直到一致性达到可接受的水平为止。通常，对于每个你关心的标准来说，Cohen’s Kappa 值应达到 0.6 或更高。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "重复上述过程：选择新的样本，独立地对它们进行标注，根据标准来衡量 IAA 的值，然后进行修正。持续这一过程，直到各标准的一致性达到可接受的水平为止。通常，对于每个你关心的标准来说，Cohen’s Kappa 值应达到 0.6 或更高。",
+      "latency_ms": 3996.1
+    },
+    "hy-mt3-7b": {
+      "translation": "重复该过程：选取新的示例，独立标注，按每项标准测量 IAA，并进行修订。持续进行，直到一致性达到可接受水平，通常对你关注的每项标准而言，Cohen's Kappa 值应达到 0.6 或以上。",
+      "latency_ms": 4564.0
+    },
+    "hy-mt3-7b-t015": {
+      "id": 9,
+      "translation": "重复该流程：选择新的示例，独立标注，按每个标准测量 IAA，并进行修订。持续进行，直到一致性达到可接受水平，通常对于你所关注的每个标准，Cohen's Kappa 值达到 0.6 或以上。",
+      "latency_ms": 2446.0
+    }
+  },
+  {
+    "id": 10,
+    "source": "What This Book Doesn't Cover",
+    "reference": "本书未涵盖的内容",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "本书未涵盖的内容",
+      "latency_ms": 2933.1
+    },
+    "hy-mt3-7b": {
+      "translation": "本书未涵盖的内容",
+      "latency_ms": 2363.8
+    },
+    "hy-mt3-7b-t015": {
+      "id": 10,
+      "translation": "本书未涵盖的内容",
+      "latency_ms": 754.8
+    }
+  },
+  {
+    "id": 11,
+    "source": "Do not use an LLM to generate your failure taxonomy from scratch. LLMs have strong priors toward generic failure categories (e.g., \"hallucination,\" \"instruction following,\" \"tone\") and weak priors toward application-specific issues that only become visible by reading real traces. Teams that skip open coding and ask an LLM to propose failure modes often end up building months of evaluation infrastructure on top of a taxonomy that doesn't match their actual failure distribution.",
+    "reference": "请不要使用 LLM 来从头生成您的失败分类体系。LLM 对一般的失败类别（例如“幻觉”、“指令遵循”、“语气”）有较强的先验知识，而对于特定于应用程序的问题则缺乏有效的先验知识，这些问题只有通过阅读真实的执行轨迹才能被发现。那些跳过开放编码步骤、而是让 LLM 来提出失败模式的团队，最终往往需要在已经不符合实际失败分布的分类体系上构建数月的评估基础设施。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "请不要使用 LLM 来从零开始生成故障分类体系。LLM 对于一般的故障类别（例如：“幻觉”、“指令遵循”、“语气”）有较强的先验知识，而对于特定于应用的故障问题则缺乏有效的先验知识。只有通过阅读真实的故障案例，才能发现这些问题的存在。那些跳过开放编码步骤，而是让 LLM 来提出故障模式的分析团队，最终往往会在一个与实际情况不符的分类体系上构建出复杂的评估基础设施。",
+      "latency_ms": 3291.0
+    },
+    "hy-mt3-7b": {
+      "translation": "不要使用大语言模型从零生成你的故障分类体系。大语言模型对通用故障类别（例如“幻觉”、“指令遵循”、“语气”）具有较强先验，而对仅通过阅读真实追踪才能显现的特定应用问题则具有较弱先验。跳过开放式编码、让大语言模型提出故障模式的团队，往往最终会在一个与自身实际故障分布不匹配的分类体系之上，花费数月时间构建评估基础设施。",
+      "latency_ms": 5040.9
+    },
+    "hy-mt3-7b-t015": {
+      "id": 11,
+      "translation": "不要使用大语言模型从零生成你的故障分类体系。大语言模型对通用故障类别具有较强先验（例如“幻觉”“指令遵循”“语气”），而对仅通过阅读真实轨迹才会显现的应用特定问题则具有较弱先验。跳过开放式编码、让大语言模型提出故障模式的团队，往往最终会在一个与自身实际故障分布不匹配的分类体系之上，花费数月时间构建评估基础设施。",
+      "latency_ms": 3844.0
+    }
+  },
+  {
+    "id": 12,
+    "source": "In the next chapter, we turn to the first practical step: building a prototype application and writing initial prompts. You need something concrete in place, even a rough version, before you can analyze how it behaves.",
+    "reference": "在下一章中，我们将讨论第一个实际步骤：构建原型应用程序以及编写初步的提示语。在能够分析其行为之前，你需要有一些具体的成果，哪怕只是粗略的版本。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "在下一章中，我们将讨论第一个实际步骤：构建原型应用程序以及编写初始的提示语。在能够分析该应用程序的行为之前，你需要先有某种具体的成果，哪怕只是个初步的版本吧。",
+      "latency_ms": 2036.4
+    },
+    "hy-mt3-7b": {
+      "translation": "在下一章中，我们将转入第一个实际步骤：构建原型应用并编写初始提示。在你能够分析其运行表现之前，你需要先有某个具体的东西，哪怕只是粗略版本。",
+      "latency_ms": 3453.9
+    },
+    "hy-mt3-7b-t015": {
+      "id": 12,
+      "translation": "在下一章中，我们将转向第一个实际步骤：构建原型应用并编写初始提示。在你能够分析其运行表现之前，你需要先有一个具体的东西，哪怕只是粗略版本。",
+      "latency_ms": 1615.8
+    }
+  },
+  {
+    "id": 13,
+    "source": "Effective evaluation requires thinking about the stakes in each gulf for your application. Where the stakes are higher, because users cannot easily catch mistakes themselves or because the cost of errors is significant, you will need to design more rigorous processes to close the gaps.",
+    "reference": "有效的评估需要考虑到每个环节中的风险。在风险较高的地方，由于用户难以自行发现错误，或者因为错误的成本非常高，就需要设计更严格的流程来弥补这些漏洞。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "有效的评估需要考虑到每个环节中的风险因素。在那些风险较高的地方，由于用户难以自行发现错误，或者因为错误的成本非常高，就需要设计更严格的流程来弥补这些漏洞。",
+      "latency_ms": 2713.1
+    },
+    "hy-mt3-7b": {
+      "translation": "有效的评估需要考虑你申请中的每个差距所涉及的风险与利害。在风险较高的地方，由于用户无法轻易自行发现错误，或者错误带来的代价很大，你就需要设计更严格的流程来弥合这些差距。",
+      "latency_ms": 2428.5
+    },
+    "hy-mt3-7b-t015": {
+      "id": 13,
+      "translation": "有效的评估需要考虑你的应用在每个差距中所涉及的风险与利害。在风险较高的地方，由于用户无法轻易自行发现错误，或者错误带来的代价很大，你就需要设计更严谨的流程来弥合这些差距。",
+      "latency_ms": 1992.8
+    }
+  },
+  {
+    "id": 14,
+    "source": "This iterative framework bridges the Three Gulfs by using evaluation to systematically understand failures (Analyze), quantify them (Measure), and fix them (Improve). This lifecycle is the framework we will use to show how evaluation can make these gulfs visible and help you decide how to address them.",
+    "reference": "这种迭代框架通过评估来系统地了解问题所在（分析），量化这些问题（测量），并解决它们（改进）。这个生命周期是我们用来展示如何通过评估来揭示这些问题的框架，从而帮助你决定如何应对这些问题。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "这种迭代框架通过评估来系统地了解各种失败情况（分析），对其数量进行量化分析（测量），并采取措施加以改进（改善）。这一生命周期是我们用来展示如何通过评估来揭示这些问题的框架，从而帮助您决定如何应对这些问题。",
+      "latency_ms": 1304.9
+    },
+    "hy-mt3-7b": {
+      "translation": "这一迭代框架通过运用评估来弥合三大鸿沟，从而系统性地理解失败（分析）、量化失败（衡量）并修复失败（改进）。这一生命周期正是我们将要使用的框架，用以展示评估如何使这些鸿沟变得可见，并帮助你决定如何应对它们。",
+      "latency_ms": 2829.2
+    },
+    "hy-mt3-7b-t015": {
+      "id": 14,
+      "translation": "这一迭代框架通过运用评估来弥合三大鸿沟，从而系统性地理解失败（分析）、量化失败（衡量）并修复失败（改进）。这一生命周期正是我们将要使用的框架，用以展示评估如何使这些鸿沟变得可见，并帮助你决定如何应对它们。",
+      "latency_ms": 2612.1
+    }
+  },
+  {
+    "id": 15,
+    "source": "Reference-based evaluation",
+    "reference": "基于参考资料的评估",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "基于参考的评估",
+      "latency_ms": 651.2
+    },
+    "hy-mt3-7b": {
+      "translation": "基于参考的评估",
+      "latency_ms": 721.5
+    },
+    "hy-mt3-7b-t015": {
+      "id": 15,
+      "translation": "基于参考的评估",
+      "latency_ms": 1561.4
+    }
+  },
+  {
+    "id": 16,
+    "source": "\"Budget missed AND tone too casual\"",
+    "reference": "“预算被忽略了，而且语气也过于随意。”",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "预算被忽视了，而且语气也过于随意了。",
+      "latency_ms": 1110.0
+    },
+    "hy-mt3-7b": {
+      "translation": "预算未达标，而且语气太随意",
+      "latency_ms": 685.8
+    },
+    "hy-mt3-7b-t015": {
+      "id": 16,
+      "translation": "预算没达标，而且语气太随意",
+      "latency_ms": 851.1
+    }
+  },
+  {
+    "id": 17,
+    "source": "Represents previous responses from the LLM. You include these when maintaining conversation history across multiple turns.",
+    "reference": "表示 LLM 之前的回应。在维持多轮对话历史时，会包含这些回应。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "表示 LLM 之前的回应。在维持多轮对话的过程中，你会包含这些回应。",
+      "latency_ms": 723.6
+    },
+    "hy-mt3-7b": {
+      "translation": "表示大语言模型的先前回复。在跨多轮维持对话历史时，需包含这些内容。",
+      "latency_ms": 1783.4
+    },
+    "hy-mt3-7b-t015": {
+      "id": 17,
+      "translation": "表示大语言模型的先前回复。在跨多轮维持对话历史时，需要包含这些内容。",
+      "latency_ms": 1849.9
+    }
+  },
+  {
+    "id": 18,
+    "source": "User asked for \"3-bedroom homes under $600k near downtown that allow pets.\" Assistant generated SQL with filters on price and bedroom count, returned 2 listings, and drafted an email to the client.",
+    "reference": "用户询问了“位于市中心、房价不超过60万美元且允许养宠物的三居室住宅”。助手根据价格和卧室数量进行了筛选，找到了2套符合条件的房源，并起草了给客户的电子邮件。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "用户查询了“价格在60万美元以下、位于市中心附近且允许养宠物的三居室住宅”。助手根据价格和卧室数量进行了筛选，找到了2套符合条件的房源，并起草了给客户的电子邮件。",
+      "latency_ms": 1146.4
+    },
+    "hy-mt3-7b": {
+      "translation": "用户请求“市中心附近、价格低于60万美元且允许养宠物的三居室住宅”。助手生成了带有价格和卧室数量筛选条件的SQL，返回了2条房源，并起草了一封发给客户的邮件。",
+      "latency_ms": 2034.7
+    },
+    "hy-mt3-7b-t015": {
+      "id": 18,
+      "translation": "用户请求“市中心附近、价格低于60万美元且允许养宠物的三居室住宅”。助手生成了带有价格和卧室数量筛选条件的SQL，返回了2条房源信息，并起草了一封发给客户的邮件。",
+      "latency_ms": 2256.1
+    }
+  },
+  {
+    "id": 19,
+    "source": "A better approach to generating synthetic queries is to add a layer of indirection: instead of asking an LLM to generate queries directly, first define the dimensions along which queries can vary, then generate structured combinations of those dimensions, and finally convert each combination into a natural-language query. This separation forces diversity in a controlled way and prevents the LLM from collapsing into repetitive outputs.",
+    "reference": "生成合成查询的更好方法是在其中加入一层间接性：不是直接让 LLM 生成查询，而是先定义出查询可以变化的维度，然后生成这些维度的组合，最后将每个组合转化为自然语言查询。这种分离方式能够以一种可控的方式实现多样性，同时防止 LLM 产生重复的输出。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "一种更有效的生成合成查询的方法是在过程中增加一层间接性：不是直接让大型语言模型来生成查询，而是先确定查询可以变化的维度，然后生成这些维度的组合，最后将每个组合转化为自然语言形式的查询。这种分离方式能够以一种可控的方式实现多样性，同时避免大型语言模型产生重复的输出。",
+      "latency_ms": 1755.0
+    },
+    "hy-mt3-7b": {
+      "translation": "生成合成查询的一种更好方法是增加一层间接性：不直接要求大语言模型生成查询，而是先定义查询可变化的维度，然后生成这些维度的结构化组合，最后将每个组合转换为自然语言查询。这种分离能够以受控的方式促成多样性，并防止大语言模型陷入重复输出。",
+      "latency_ms": 3281.0
+    },
+    "hy-mt3-7b-t015": {
+      "id": 19,
+      "translation": "生成合成查询的一种更好方法是增加一层间接性：不要直接要求大语言模型生成查询，而是先定义查询可变化的维度，然后生成这些维度的结构化组合，最后将每个组合转换为自然语言查询。这种分离能够以受控方式实现多样性，并防止大语言模型陷入重复输出。",
+      "latency_ms": 2870.0
+    }
+  },
+  {
+    "id": 20,
+    "source": "Evaluation Throughout the Lifecycle of an LLM",
+    "reference": "在 LLM 的整个生命周期中进行评估",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "在 LLM 的整个生命周期中的评估",
+      "latency_ms": 689.6
+    },
+    "hy-mt3-7b": {
+      "translation": "大语言模型全生命周期中的评估",
+      "latency_ms": 809.3
+    },
+    "hy-mt3-7b-t015": {
+      "id": 20,
+      "translation": "大语言模型全生命周期中的评估",
+      "latency_ms": 609.4
+    }
+  },
+  {
+    "id": 21,
+    "source": "User asked about \"Springfield\" listings. The agent's location context is Massachusetts. Assistant returned results from Springfield, IL, without asking which one.",
+    "reference": "用户询问了关于“Springfield”的列表信息。该智能体的位置是在马萨诸塞州。助手返回了来自伊利诺伊州Springfield的结果，而没有询问具体是哪一个地方。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "用户询问了关于“Springfield”的相关信息。该代理人的所在地为马萨诸塞州。助理在查询时直接返回了来自伊利诺伊州Springfield的结果，而没有询问具体是哪一个地点。",
+      "latency_ms": 1418.4
+    },
+    "hy-mt3-7b": {
+      "translation": "用户询问了“斯普林菲尔德”的房源信息。该经纪人的所在地区背景为马萨诸塞州。助手返回了伊利诺伊州斯普林菲尔德的房源结果，未询问是哪一个斯普林菲尔德。",
+      "latency_ms": 2269.2
+    },
+    "hy-mt3-7b-t015": {
+      "id": 21,
+      "translation": "用户询问了“斯普林菲尔德”的房源信息。该经纪人的所在地背景为马萨诸塞州。助手返回了伊利诺伊州斯普林菲尔德的结果，却未询问是哪一个斯普林菲尔德。",
+      "latency_ms": 2283.5
+    }
+  },
+  {
+    "id": 22,
+    "source": "There are two ways to build the starting dataset of traces:",
+    "reference": "有两种方式可以构建起始的追踪数据集：",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "构建 trace 的起始数据集有两种方式：",
+      "latency_ms": 696.5
+    },
+    "hy-mt3-7b": {
+      "translation": "构建轨迹初始数据集有两种方式：",
+      "latency_ms": 1442.6
+    },
+    "hy-mt3-7b-t015": {
+      "id": 22,
+      "translation": "构建轨迹初始数据集有两种方式：",
+      "latency_ms": 638.8
+    }
+  },
+  {
+    "id": 23,
+    "source": "Creating a Starting Dataset of Traces",
+    "reference": "创建包含执行轨迹的起始数据集",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "创建初始的痕迹数据集",
+      "latency_ms": 614.0
+    },
+    "hy-mt3-7b": {
+      "translation": "创建轨迹初始数据集",
+      "latency_ms": 864.6
+    },
+    "hy-mt3-7b-t015": {
+      "id": 23,
+      "translation": "创建轨迹初始数据集",
+      "latency_ms": 417.2
+    }
+  },
+  {
+    "id": 24,
+    "source": "This tuple describes a case where an investor is searching for properties, but the request is underspecified or vague. From this tuple, you might generate a query like: \"Look up showings for good properties in San Mateo County.\" A different tuple with a first-time buyer and a specific scenario might yield: \"Find 3-bedroom homes under $600k near downtown that allow pets.\"",
+    "reference": "这个维度组合描述的是投资者寻找房产，但请求不够具体或含糊的情况。基于这个组合，可以生成这样的查询：“查找圣马特奥县优质房源的看房安排。”另一个包含首次购房者和具体情境的组合，则可能生成：“寻找市中心附近、价格低于 60 万美元、允许养宠物的三居室房屋。”",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "这个元组描述了一个情况：投资者正在寻找房产，但他们的请求不够明确或模糊。基于这个元组，可以生成如下查询：“查询圣马特奥县中那些不错的房产信息。”而另一个包含首次购房者和特定条件的元组则可能会得到这样的查询结果：“找到位于市中心、价格低于60万美元且允许养宠物的3居室住宅。”",
+      "latency_ms": 1866.5
+    },
+    "hy-mt3-7b": {
+      "translation": "该元组描述了一种情形：投资者正在寻找房产，但请求表述不够明确或含糊。根据该元组，你可能会生成如下查询：“查找圣马特奥县优质房产的看房安排。”另一个包含首次购房者和具体场景的元组，则可能生成：“查找市中心附近、价格低于60万美元且允许养宠物的三居室住宅，共3套。”",
+      "latency_ms": 3467.6
+    },
+    "hy-mt3-7b-t015": {
+      "id": 24,
+      "translation": "该元组描述了一种情况：投资者正在寻找房产，但请求定义不足或表述模糊。根据该元组，你可能会生成如下查询：“查找圣马特奥县优质房产的看房安排。”另一个包含首次购房者和具体场景的元组，则可能生成：“查找市中心附近、价格低于60万美元且允许养宠物的三居室住宅，共3套。”",
+      "latency_ms": 3518.2
+    }
+  },
+  {
+    "id": 25,
+    "source": "Closing: The Lifecycle Continues",
+    "reference": "结束：生命循环仍在继续",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "结束：生命循环仍在继续",
+      "latency_ms": 381.8
+    },
+    "hy-mt3-7b": {
+      "translation": "结语：生命周期仍在延续",
+      "latency_ms": 643.6
+    },
+    "hy-mt3-7b-t015": {
+      "id": 25,
+      "translation": "结语：生命周期仍在延续",
+      "latency_ms": 767.6
+    }
+  },
+  {
+    "id": 26,
+    "source": "Evaluations used to generate feedback, such as labeled examples for training the model further, curated example inputs and outputs included directly in the prompt (known as few-shot examples), or systematic identification of failure cases that motivate architectural changes",
+    "reference": "用于生成反馈的评估方法，例如用于进一步训练模型的带有标签的示例、直接包含在提示中的精心挑选的示例输入和输出（称为少样本示例），或者系统地识别导致架构变更的问题。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "这些评估方法用于生成反馈，例如用于进一步训练模型的带有标签的示例、直接包含在提示中的经过精心挑选的示例输入和输出（被称为“少样本示例”），或者系统地识别导致架构变更的问题。",
+      "latency_ms": 807.1
+    },
+    "hy-mt3-7b": {
+      "translation": "用于生成反馈的评估，例如用于进一步训练模型的带标签示例、直接纳入提示中的精心筛选的示例输入与输出（称为少样本示例），或系统性地识别失败案例以推动架构变更",
+      "latency_ms": 1853.8
+    },
+    "hy-mt3-7b-t015": {
+      "id": 26,
+      "translation": "用于生成反馈的评估，例如用于进一步训练模型的带标注示例、直接纳入提示中的精心筛选的示例输入与输出（称为少样本示例），或系统性地识别失败案例以推动架构变更",
+      "latency_ms": 2120.8
+    }
+  },
+  {
+    "id": 27,
+    "source": "Listing record in the database says \"2 bed, 1 bath.\" Assistant's draft email describes the home as a \"spacious 3-bedroom with a renovated second bath.\"",
+    "reference": "数据库中的 listing 记录显示：“2间卧室，1个浴室”。助理的电子邮件描述中称，这栋房子是一个“宽敞的三居室住宅，第二间浴室已经翻新过了”。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "数据库中的房源信息显示：“2间卧室，1个浴室”。助理的电子邮件描述中称，这座房子是一个“宽敞的三居室住宅，第二间浴室已经进行了翻新”。",
+      "latency_ms": 1032.0
+    },
+    "hy-mt3-7b": {
+      "translation": "数据库中的房源记录显示“两卧一卫”。助手起草的邮件将这套住宅描述为“宽敞的三居室，配有翻新后的第二间浴室”。",
+      "latency_ms": 1740.8
+    },
+    "hy-mt3-7b-t015": {
+      "id": 27,
+      "translation": "数据库中的房源记录显示“两卧一卫”。助手的邮件草稿将这套房屋描述为“宽敞的三居室，配有翻新后的第二间浴室”。",
+      "latency_ms": 1639.6
+    }
+  },
+  {
+    "id": 28,
+    "source": "Cosine similarity scores two embedding vectors from -1 (opposite)",
+    "reference": "余弦相似度可以衡量两个嵌入向量的相似性。数值范围在 -1 到 1 之间，其中 -1 表示完全相反的关系，而 1 则表示完全相同的関係。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "余弦相似度得分表示两个嵌入向量的相似性，其数值范围在 -1 到 1 之间。其中，-1 表示完全相反的方向，而 1 则表示完全相同的方向。",
+      "latency_ms": 1121.5
+    },
+    "hy-mt3-7b": {
+      "translation": "余弦相似度对两个嵌入向量进行评分，范围为 -1（完全相反）",
+      "latency_ms": 1459.5
+    },
+    "hy-mt3-7b-t015": {
+      "id": 28,
+      "translation": "余弦相似度对两个嵌入向量进行评分，取值范围为 -1（完全相反）",
+      "latency_ms": 1026.4
+    }
+  },
+  {
+    "id": 29,
+    "source": "Once you have defined your dimensions, you can use an LLM to generate synthetic queries, but with a layer of indirection that ensures diversity. First, create structured combinations of your dimensions. A tuple is a specific combination of values, one from each dimension, that defines a particular use case. For example:",
+    "reference": "一旦你定义了你的维度，就可以使用 LLM 来生成合成查询。不过，需要加上一层间接性处理，以确保结果的多样性。首先，创建由这些维度构成的结构化组合。元组就是各个维度中的值按照一定的规则组合在一起，从而定义了一个特定的应用场景。例如：",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "一旦你定义了各个维度，就可以使用大型语言模型来生成合成查询。不过，需要通过一个间接的层来处理这些查询，以确保其多样性。首先，需要创建出由这些维度构成的结构化组合。元组就是各个维度中对应的值的组合，这些组合共同定义了一个特定的应用场景。例如：",
+      "latency_ms": 1402.4
+    },
+    "hy-mt3-7b": {
+      "translation": "一旦你定义了维度，就可以使用大语言模型生成合成查询，但要加入一层间接处理，以确保多样性。首先，创建你维度的结构化组合。元组是由每个维度取一个值所构成的特定值组合，用于定义某一特定用例。例如：",
+      "latency_ms": 2497.6
+    },
+    "hy-mt3-7b-t015": {
+      "id": 29,
+      "translation": "一旦你定义了维度，就可以使用大语言模型生成合成查询，但要加入一层间接处理，以确保多样性。首先，创建你维度的结构化组合。元组是由每个维度各取一个值所构成的特定组合，用于定义某一特定用例。例如：",
+      "latency_ms": 2400.9
+    }
+  },
+  {
+    "id": 30,
+    "source": "MCP also introduces evaluation challenges that don't arise with hardcoded tool definitions. Tool servers can add, remove, or change their schemas between calls, so an agent that worked yesterday may break today because a tool signature changed. Permission scoping becomes important too: if an MCP server exposes 50 tools but your agent should only use 3 of them, you need to verify that the agent stays within its authorized set. We return to evaluating tool use in ZXQ000QXZ.",
+    "reference": "MCP还引入了评估方面的挑战，这些挑战在工具定义被硬编码的情况下并不会出现。工具服务器可以在调用之间添加、删除或更改其模式，因此，昨天还能正常工作的智能体今天可能会因为工具签名的改变而失效。权限范围也很重要：如果MCP服务器提供了50种工具，但你的智能体只需要使用其中的3种工具，那么就需要确保智能体始终使用授权的工具。我们再次回到对ZXQ000QXZ中工具使用的评估上。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "MCP还指出了那些由于工具定义被硬编码而带来的评估挑战。工具服务器可以在不同的调用之间添加、删除或更改其模式，因此，昨天还能正常工作的代理工具，今天可能会因为工具签名的改变而失效。权限的设定也非常重要：如果MCP服务器提供了50种工具，但你的代理工具只能使用其中的3种，那么就需要确保代理工具的使用范围符合授权要求。我们继续在ZXQ000QXZ中评估工具的使用情况。",
+      "latency_ms": 1626.7
+    },
+    "hy-mt3-7b": {
+      "translation": "MCP还会引入硬编码工具定义所不会出现的评估挑战。工具服务器可以在多次调用之间添加、移除或更改其模式，因此昨天还能正常工作的智能体，今天可能会因工具签名发生变化而失效。权限范围界定也同样重要：如果一个MCP服务器暴露了50个工具，但你的智能体只应使用其中的3个，你就需要验证该智能体是否始终在其授权集合范围内。我们将在ZXQ000QXZ中再次探讨工具使用的评估问题。",
+      "latency_ms": 5033.6
+    },
+    "hy-mt3-7b-t015": {
+      "id": 30,
+      "translation": "MCP还会引入硬编码工具定义所不会出现的评估挑战。工具服务器可以在不同调用之间添加、移除或更改其模式，因此昨天还能正常工作的智能体，今天可能会因工具签名发生变化而失效。权限范围界定也同样重要：如果一个MCP服务器暴露了50个工具，但你的智能体只应使用其中的3个，你就需要验证该智能体是否始终在其授权集合范围内。我们将在ZXQ000QXZ中再次探讨工具使用的评估问题。",
+      "latency_ms": 4500.2
+    }
+  },
+  {
+    "id": 31,
+    "source": "ZXQ000QXZ The method draws on grounded theory (ZXQ001QXZ; ZXQ002QXZ), though we use it pragmatically rather than following the full methodology.",
+    "reference": "ZXQ000QXZ 该方法借鉴了扎根理论（ZXQ001QXZ；ZXQ002QXZ）的精髓，不过我们在实际应用中采用了更实用的方式，而非完全遵循既定的方法论。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "ZXQ000QXZ这种方法借鉴了扎根理论的方法（ZXQ001QXZ；ZXQ002QXZ），不过我们实际上是按照实际需要进行操作的，而不是完全遵循那种完整的研究方法。",
+      "latency_ms": 1590.6
+    },
+    "hy-mt3-7b": {
+      "translation": "ZXQ000QXZ 该方法借鉴了扎根理论（ZXQ001QXZ；ZXQ002QXZ），不过我们是以实用的方式加以运用，而非遵循完整的方法论。",
+      "latency_ms": 2343.8
+    },
+    "hy-mt3-7b-t015": {
+      "id": 31,
+      "translation": "ZXQ000QXZ 该方法借鉴了扎根理论（ZXQ001QXZ；ZXQ002QXZ），不过我们是以实用的方式加以运用，而非遵循完整的方法论。",
+      "latency_ms": 1898.1
+    }
+  },
+  {
+    "id": 32,
+    "source": "Initial counts of how often each failure mode appears in your dataset",
+    "reference": "各故障模式在您的数据集中出现的频率的初始统计结果。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "各故障模式在您的数据集中出现的频率的初步统计结果。",
+      "latency_ms": 1047.7
+    },
+    "hy-mt3-7b": {
+      "translation": "你的数据集中每种失效模式出现频率的初始计数",
+      "latency_ms": 1041.3
+    },
+    "hy-mt3-7b-t015": {
+      "id": 32,
+      "translation": "你数据集中每种失效模式出现频率的初始计数",
+      "latency_ms": 715.7
+    }
+  },
+  {
+    "id": 33,
+    "source": "\"Selecting Traces for Human Review\"",
+    "reference": "“选择供人类审核的追踪记录”",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "选择需要人工审核的痕迹",
+      "latency_ms": 667.6
+    },
+    "hy-mt3-7b": {
+      "translation": "选择用于人工审查的轨迹",
+      "latency_ms": 861.6
+    },
+    "hy-mt3-7b-t015": {
+      "id": 33,
+      "translation": "选择供人工审核的轨迹",
+      "latency_ms": 676.3
+    }
+  },
+  {
+    "id": 34,
+    "source": "Extract the sender's name and summarize the key requests:",
+    "reference": "请提取发件人的姓名，并总结主要请求内容：",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "请提取发送者的姓名，并总结一下主要的要求：",
+      "latency_ms": 845.7
+    },
+    "hy-mt3-7b": {
+      "translation": "提取发件人姓名，并总结关键请求：",
+      "latency_ms": 1082.3
+    },
+    "hy-mt3-7b-t015": {
+      "id": 34,
+      "translation": "提取发件人姓名，并总结关键请求：",
+      "latency_ms": 614.3
+    }
+  },
+  {
+    "id": 35,
+    "source": "Consider an agent that processes incoming emails sent to an organization. The goal is to extract the sender's name, summarize the key requests, and categorize the email. At first glance, this seems straightforward. But each stage of development exposes different challenges across the Three Gulfs.",
+    "reference": "想象一个处理发送给某个组织的电子邮件的智能体。其目标是提取发件人的姓名、总结主要请求内容，并对邮件进行分类。乍看之下，这似乎很简单。但实际上，在开发过程的每个阶段都会遇到不同的挑战。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "假设有一个代理程序负责处理发送给某个组织的电子邮件。其目标是提取发件人的姓名、总结主要请求内容，并将邮件进行分类。乍看之下，这似乎很简单。但实际上，在开发过程的每个阶段都会遇到不同的挑战。",
+      "latency_ms": 1171.7
+    },
+    "hy-mt3-7b": {
+      "translation": "设想一个处理发送至某个组织的收件邮件的智能体。目标是提取发件人姓名、总结关键请求并对邮件进行分类。乍看之下，这似乎很简单。但开发的每个阶段都会在三大鸿沟中暴露出不同的挑战。",
+      "latency_ms": 2624.2
+    },
+    "hy-mt3-7b-t015": {
+      "id": 35,
+      "translation": "设想一个处理发送至某个组织的收件邮件的智能体。目标是提取发件人姓名、总结关键请求并对邮件进行分类。乍看之下，这似乎很简单。但开发的每个阶段都会在三大鸿沟中暴露出不同的挑战。",
+      "latency_ms": 2128.5
+    }
+  },
+  {
+    "id": 36,
+    "source": "At first glance it looks specific, but important details are left unstated. Should the summary be a paragraph or a bulleted list? Should the sender be the display name, the full email address, or both? Should implicit requests be included, or only explicit ones? How concise should the summary be?",
+    "reference": "乍看之下，这个描述似乎很具体，但实际上有一些重要的细节并没有被提及。那么，这份摘要应该是用段落形式来呈现，还是以项目符号列表的形式呢？发送者应该使用显示名还是完整的电子邮件地址呢？还是两者都要使用呢？是否应该包含一些隐含的请求，还是只包括明确的请求呢？摘要应该有多简洁呢？",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "乍看之下，这个摘要似乎很具体，但实际上有一些重要的细节并没有被提及。那么，这个摘要应该是用一段文字来表示，还是用列表的形式来呈现呢？发送者应该显示姓名还是完整的电子邮件地址呢？还是两者都可以呢？还应该包含那些隐含的请求，还是只包括那些明确的请求呢？这个摘要应该有多简洁呢？",
+      "latency_ms": 1991.3
+    },
+    "hy-mt3-7b": {
+      "translation": "乍看之下似乎很具体，但重要细节并未说明。摘要应采用段落形式还是项目符号列表？发件人应显示为显示名、完整电子邮件地址，还是两者都显示？应包含隐含请求，还是仅包含显式请求？摘要应有多简洁？",
+      "latency_ms": 2662.3
+    },
+    "hy-mt3-7b-t015": {
+      "id": 36,
+      "translation": "乍看之下似乎很具体，但重要细节并未说明。摘要应采用段落形式还是项目符号列表？发件人应显示为显示名、完整电子邮件地址，还是两者都显示？应包含隐含请求，还是仅包含显式请求？摘要应有多简洁？",
+      "latency_ms": 2519.7
+    }
+  },
+  {
+    "id": 37,
+    "source": "In the email summarizer example, an agent loop might start by reading the new message and deciding that more context is needed. It retrieves past correspondence from the same sender, looks at the result, and then calls a tool to normalize a callback number. Only after those steps does it decide that it now has enough information to produce a final summary:",
+    "reference": "在电子邮件摘要的例子中，智能体循环可能先读取新消息，判断是否需要更多上下文。它检索同一发件人之前的通信记录，查看结果，然后调用工具规范化回拨电话号码。完成这些步骤后，它才判断信息是否足够，并生成最终摘要。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "在邮件摘要生成的例子中，一个代理程序可能会先读取新收到的邮件，并判断需要更多的上下文信息。然后，该程序会检索来自同一发件人的以往通信记录，查看结果后，再调用某个工具来规范化回调编号。只有在完成这些步骤之后，它才会决定已经拥有足够的信息来生成最终的摘要。",
+      "latency_ms": 1342.5
+    },
+    "hy-mt3-7b": {
+      "translation": "在邮件摘要示例中，智能体循环可能会从读取新消息并判定需要更多上下文开始。它从同一发件人处检索过往通信内容，查看结果，然后调用工具对回调号码进行规范化处理。只有完成这些步骤后，它才会判定自己现在已拥有足够信息来生成最终摘要：",
+      "latency_ms": 3317.5
+    },
+    "hy-mt3-7b-t015": {
+      "id": 37,
+      "translation": "在邮件摘要示例中，智能体循环可能会从读取新消息并判定需要更多上下文开始。它检索来自同一发件人的过往往来邮件，查看结果，然后调用工具对回调号码进行规范化处理。只有完成这些步骤后，它才会判定自己现在拥有足够的信息来生成最终摘要：",
+      "latency_ms": 2609.3
+    }
+  },
+  {
+    "id": 38,
+    "source": "The LLM Evaluation Lifecycle: Bridging the Gulfs with Evaluation",
+    "reference": "LLM评估生命周期：通过评估来连接这些“海湾”",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "LLM评估生命周期：通过评估来连接这些“海湾”",
+      "latency_ms": 1058.1
+    },
+    "hy-mt3-7b": {
+      "translation": "大语言模型评估生命周期：以评估弥合差距",
+      "latency_ms": 1373.4
+    },
+    "hy-mt3-7b-t015": {
+      "id": 38,
+      "translation": "大语言模型评估生命周期：以评估弥合差距",
+      "latency_ms": 1001.9
+    }
+  },
+  {
+    "id": 39,
+    "source": "LLM APIs expect input as a list of message objects, where each message has two fields: ZXQ000QXZ and ZXQ001QXZ. The ZXQ002QXZ field specifies who is speaking and can be one of four values:",
+    "reference": "LLM API期望输入是一个消息对象的列表，其中每个消息对象都有两个字段：ZXQ000QXZ和ZXQ001QXZ。ZXQ002QXZ字段用于指定发言者，其取值可以是以下四个值之一：",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "LLM API期望输入为消息对象的列表，其中每个消息对象包含两个字段：ZXQ000QXZ和ZXQ001QXZ。ZXQ002QXZ字段用于指定发言者，其取值可以是以下四种之一：",
+      "latency_ms": 1375.5
+    },
+    "hy-mt3-7b": {
+      "translation": "LLM API 期望输入为消息对象列表，其中每个消息包含两个字段：ZXQ000QXZ 和 ZXQ001QXZ。ZXQ002QXZ 字段指定说话者，可为以下四个值之一：",
+      "latency_ms": 2410.1
+    },
+    "hy-mt3-7b-t015": {
+      "id": 39,
+      "translation": "LLM API 期望输入为消息对象列表，其中每个消息包含两个字段：ZXQ000QXZ 和 ZXQ001QXZ。ZXQ002QXZ 字段指定说话者，可以是四个值之一：",
+      "latency_ms": 2435.0
+    }
+  },
+  {
+    "id": 40,
+    "source": "Define the tool as a Python function",
+    "reference": "将工具定义为一个 Python 函数。",
+    "book": "evals",
+    "hy-mt1.5-1.8b": {
+      "translation": "将工具定义为一个 Python 函数。",
+      "latency_ms": 699.3
+    },
+    "hy-mt3-7b": {
+      "translation": "将工具定义为 Python 函数",
+      "latency_ms": 1388.0
+    },
+    "hy-mt3-7b-t015": {
+      "id": 40,
+      "translation": "将工具定义为 Python 函数",
+      "latency_ms": 1089.4
+    }
+  }
+]

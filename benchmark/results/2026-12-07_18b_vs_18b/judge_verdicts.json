@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "winner": "inconclusive",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 2,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 3,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 4,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 5,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 6,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 7,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 8,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 9,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 10,
+    "winner": "tie",
+    "pass1": "tie",
+    "pass2": "tie"
+  },
+  {
+    "id": 11,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 12,
+    "winner": "inconclusive",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 13,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 14,
+    "winner": "inconclusive",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 15,
+    "winner": "tie",
+    "pass1": "tie",
+    "pass2": "tie"
+  },
+  {
+    "id": 16,
+    "winner": "inconclusive",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 17,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 18,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 19,
+    "winner": "inconclusive",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 20,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 21,
+    "winner": "inconclusive",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 22,
+    "winner": "inconclusive",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 23,
+    "winner": "inconclusive",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 24,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 25,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 26,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 27,
+    "winner": "inconclusive",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 28,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 29,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 30,
+    "winner": "inconclusive",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 31,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 32,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 33,
+    "winner": "inconclusive",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 34,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 35,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 36,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 37,
+    "winner": "inconclusive",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 38,
+    "winner": "hy-mt3-1.8b",
+    "pass1": "hy-mt3-1.8b",
+    "pass2": "hy-mt3-1.8b"
+  },
+  {
+    "id": 39,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  },
+  {
+    "id": 40,
+    "winner": "hy-mt1.5-1.8b",
+    "pass1": "hy-mt1.5-1.8b",
+    "pass2": "hy-mt1.5-1.8b"
+  }
+]

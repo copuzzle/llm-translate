@@ -1,0 +1,28 @@
+{
+  "format": "epub",
+  "source": "../books/evals/input/source.epub",
+  "title": "AI 工程师的评估实践：系统衡量与改进 AI 应用·简体中文译稿",
+  "target_language": "zh-CN",
+  "work": "../books/evals/workflow/work",
+  "cache": "../books/evals/workflow/cache",
+  "output": "../books/evals/workflow/output",
+  "terms": "evals-terms.json",
+  "overrides": "../books/evals/heading-overrides.tsv",
+  "reviewed": "../books/evals/reviewed-overrides.json",
+  "figure_notes": "../books/evals/figure-notes.json",
+  "model": {
+    "url": "http://127.0.0.1:18265/completion",
+    "workers": 4,
+    "max_tokens": 2500,
+    "temperature": 0.15,
+    "chunk_chars": 2300,
+    "retries": 3
+  },
+  "epub": {
+    "preserve_documents": [
+      "bibliography"
+    ],
+    "localize_references": true,
+    "example_notes": true
+  }
+}

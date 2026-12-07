@@ -1,0 +1,35 @@
+{
+  "hy-mt1.5-1.8b": {
+    "n": 40,
+    "chrF": 0.6722,
+    "charBLEU": 0.6889,
+    "len_ratio": 1.013,
+    "term_retention": 0.7727,
+    "latency_median_ms": 1304.9,
+    "latency_mean_ms": 1998.7
+  },
+  "hy-mt3-7b": {
+    "n": 40,
+    "chrF": 0.3875,
+    "charBLEU": 0.422,
+    "len_ratio": 0.898,
+    "term_retention": 0.5,
+    "latency_median_ms": 2363.8,
+    "latency_mean_ms": 2425.7
+  },
+  "hy-mt3-7b-t015": {
+    "n": 40,
+    "chrF": 0.3897,
+    "charBLEU": 0.427,
+    "len_ratio": 0.898,
+    "term_retention": 0.5455,
+    "latency_median_ms": 1849.9,
+    "latency_mean_ms": 1838.6
+  },
+  "judge": {
+    "tie": 3,
+    "hy-mt3-7b": 18,
+    "hy-mt1.5-1.8b": 8,
+    "inconclusive": 11
+  }
+}
