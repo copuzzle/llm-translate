@@ -1,0 +1,8 @@
+pymupdf>=2.2
+lxml>=6.2
+
+[benchmark]
+
+[ocr]
+pymupdf4llm>=2.2
+onnxruntime>=1.32

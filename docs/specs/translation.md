@@ -1,0 +1,42 @@
+# Translation contract
+
+## CLI
+
+`booktranslate init SOURCE --project DIR` creates config-relative paths.
+`prepare CONFIG` extracts tasks; `translate CONFIG [--limit N]` processes missing
+unique tasks; `status CONFIG` reports readiness; `build CONFIG [--preview]` and
+`audit CONFIG [--preview]` assemble and check outputs. Existing `python -m
+booktranslate` and `mt-benchmark` entry points remain supported.
+
+Successful commands emit a JSON result to stdout; translation progress goes to
+stderr. Failure returns 2; argument parsing also uses argparse exit codes.
+A limited translation may succeed with remaining tasks; full translation requires
+complete status. Status reports incompleteness without treating it as an error.
+
+## Providers and parallelism
+
+`model.kind` is `completion` (default HY prompt) or `chat` (OpenAI-compatible).
+Set `url`, `name` (chat model), `max_tokens`, `temperature`, `top_p`, `timeout`,
+`retries`, `chunk_chars`, `workers`. Environment `TRANSLATE_URL` and
+`TRANSLATE_WORKERS` override config. API keys come from `TRANSLATE_API_KEY` or
+the environment variable named in `api_key_env`, never committed configuration.
+Only Simplified Chinese output is currently supported.
+
+Workers default to 4, must be positive, and deduplicate source keys. Successful
+segments are persisted individually; failed tasks appear in
+`work/translation-errors.json`. Re-running resumes from valid cache.
+Placeholder multiplicity must match. Truncated responses cannot enter the cache.
+The Chinese-output heuristic and structural checks do not prove semantic quality.
+
+## Formats and safety
+
+Source checksum and extraction settings must match the prepared manifest.
+Scanned pages require OCR; full build must reject unresolved OCR/missing tasks.
+EPUB preserves protected markup and audits internal links. Rendering needs local
+Chrome or Calibre as described in the format guides.
+
+## Acceptance checks
+
+Fake HTTP tests cover resume, failure, completion/chat request shapes and
+truncation. Generated PDF/EPUB fixtures cover extraction and protected content.
+Installed-package validation checks templates and benchmark data are bundled.

@@ -30,7 +30,7 @@ def main(argv=None):
             root=Path(args.project).resolve();root.mkdir(parents=True,exist_ok=True)
             path=root/'project.json'
             if path.exists():raise ValueError(f'Project already exists: {path}')
-            template=read_json(Path(__file__).resolve().parents[1]/'templates'/f'{fmt}.json')
+            template=read_json(Path(__file__).resolve().parent/'templates'/f'{fmt}.json')
             template.update(source=str(source),title=args.title or source.stem+'·简体中文译稿')
             write_json(path,template);result=dict(config=str(path),format=fmt)
         else:

@@ -143,3 +143,12 @@ make test
 测试使用临时生成的 PDF/EPUB 和本地假模型服务，不调用真实模型。大型输入、缓存、输出、二进制及 `.venv` 被 Git 忽略；备份时需另外包含输入、项目配置、cache、人工修订、work 和 output，离线运行还需保存模型权重与运行时目录。
 
 模型权重不放在本仓库，统一存在共享的 llama 目录 `../llama/models/`（清单与来源见该目录 `MANIFEST.json`）；本仓库只登记官方文件名，可用 `LLAMA_MODELS_DIR` 整体搬迁权重目录。
+
+## Agent 开发与复用
+
+开发入口见 [AGENTS.md](AGENTS.md)，模块职责见[架构说明](docs/architecture.md)，
+行为约定见[翻译规格](docs/specs/translation.md)。其他 Agent 可加载
+[booktranslate skill](skills/booktranslate/SKILL.md)，通过安装后的 CLI 调用。
+`model.kind: "chat"` 可接 OpenAI-compatible 服务，同时配置 `url` 和 `name`；
+默认 completion 保持兼容。`TRANSLATE_WORKERS` 控制单次命令内并行度。
+切换模型时使用独立 cache；同一项目不支持多进程并发写入。

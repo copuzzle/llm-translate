@@ -1,0 +1,3 @@
+[console_scripts]
+booktranslate = booktranslate.__main__:main
+mt-benchmark = benchmark.__main__:main

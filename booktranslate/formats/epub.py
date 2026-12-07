@@ -11,7 +11,7 @@ import re
 import tokenize
 import zipfile
 from lxml import etree as E
-from ..core import task, write_json, TOKEN
+from ..project import task, write_json, TOKEN
 
 BLOCK={'p','h1','h2','h3','h4','h5','h6','caption','figcaption','dt','dd','th','td','li'}
 SKIP={'pre','code','math','svg','script','style'}

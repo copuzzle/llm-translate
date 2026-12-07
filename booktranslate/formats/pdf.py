@@ -1,8 +1,9 @@
 """Text-layer PDF → page translations → HTML/PDF with original figure appendix."""
+from ..rendering import render_pdf
 import html
 import re
 import pymupdf as fitz
-from ..core import task, write_json, render_pdf, read_json
+from ..project import task, write_json, read_json
 
 
 def prepare(project):
@@ -90,7 +91,7 @@ def audit(project, preview=False):
     target=project.output/('preview.pdf' if preview else 'translated.pdf')
     manifest=project.manifest();issues=[]
     report_file=project.work/('preview-build.json' if preview else 'build.json')
-    from ..core import read_json
+    from ..project import read_json
     report=read_json(report_file,{})
     with fitz.open(target) as doc:
         count=doc.page_count
