@@ -24,6 +24,23 @@ make setup
 # .venv/bin/python -m pip install -r requirements.txt
 ```
 
+### Install the llama.cpp runtime (macOS ARM64)
+
+`llama-b13043` is the local directory name for build **b13043** of [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp), not a model. Download the official prebuilt archive from the [b13043 release](https://github.com/ggml-org/llama.cpp/releases/tag/b13043); no source compilation is needed on Apple Silicon Macs. Run from this repository's root:
+
+```bash
+export LLAMA_HOME="${LLAMA_HOME:-$HOME/Documents/ChatGPT/llama}"
+mkdir -p "$LLAMA_HOME/runtime"
+curl --fail --location --retry 3 \
+  https://github.com/ggml-org/llama.cpp/releases/download/b13043/llama-b13043-bin-macos-arm64.tar.gz \
+  -o "$LLAMA_HOME/runtime/llama-b13043-bin-macos-arm64.tar.gz"
+tar -xzf "$LLAMA_HOME/runtime/llama-b13043-bin-macos-arm64.tar.gz" \
+  -C "$LLAMA_HOME/runtime"
+"$LLAMA_HOME/runtime/llama-b13043/llama-server" --version
+```
+
+The version output should include build `13043` and commit `6606b17dd`. Keep the whole extracted directory, including its `.dylib` libraries. The launcher defaults to this `llama-server`; for another location, set `LLAMA_SERVER` to the executable's absolute path. This archive contains the inference runtime only; obtain the GGUF weights separately and place them in `$LLAMA_HOME/models/` (or set `LLAMA_MODELS_DIR`) before starting a model. This archive is specific to macOS ARM64; other platforms need a matching upstream build and an explicit `LLAMA_SERVER` path.
+
 ## Quick start
 
 First start the default book-translation model Hy-MT3-7B (`:18266`):
@@ -64,13 +81,12 @@ make model-up MODEL=hy-mt3-7b          # start just one (Makefile equivalent)
 | `hy-mt3-7b` | Benchmark candidate, best quality | `chat` | 18266 |
 | `hy-mt3-1.8b` | Same-size comparison | `chat` | 18268 |
 | `qwen3.5-9b-judge` | Blind judge (default) | `judge` / chat | 18267 |
-| `qwen3-8b-judge` | Legacy judge, for reproducing earlier conclusions | `judge` / chat | 18269 |
 
 `hy-mt3-7b-t015` and `hy-mt3-1.8b-t015` are experimental variants with temperature=0.15; they share weights and ports with their base models and cannot run alongside them.
 
 ⚠️ Start only the services you need. Keeping several large models resident at once on an M2 Pro / 32GB exhausts Metal memory; inference then fails with `Compute error` (`Insufficient Memory` in the logs), which is easily mistaken for a corrupted model. Check available memory before running `make model-up` to start every model.
 
-Weights are stored under `../llama/models/` (official file names; see `MANIFEST.json` in that directory), and runtimes under `../llama/runtime/llama-b13043/`, with the older b12803 kept for rollback. Paths can be overridden with `LLAMA_HOME`, `LLAMA_SERVER` and `LLAMA_MODELS_DIR`; see [Sources and runtime environment](docs/来源与运行环境.md) (Chinese).
+Weights are stored under `../llama/models/` (official file names; see `MANIFEST.json` in that directory), and runtimes under `../llama/runtime/llama-b13043/`. Paths can be overridden with `LLAMA_HOME`, `LLAMA_SERVER` and `LLAMA_MODELS_DIR`; see [Sources and runtime environment](docs/来源与运行环境.md) (Chinese).
 
 ## Model benchmark
 
@@ -92,9 +108,7 @@ For the full workflow, adding new models and overriding parameters, see the [ben
 
 Key conclusions as of 2026-12-07:
 
-- **Hy-MT3-7B is clearly better than HY-MT1.5-1.8B**: 18:8 under the legacy Qwen3-8B judge and 24:5 under the new Qwen3.5-9B judge, with consistent direction across both rounds; latency remains in the seconds range.
-- **A same-size generational upgrade is not enough on its own**: under the legacy judge, Hy-MT3-1.8B versus HY-MT1.5-1.8B was 12:14 with 12 segments inconsistent between rounds — essentially a tie.
-- **The judge has been upgraded from Qwen3-8B to Qwen3.5-9B**; win/loss counts from different judges are not directly comparable.
+- **Hy-MT3-7B is clearly better than HY-MT1.5-1.8B**: 24:5 under the Qwen3.5-9B judge, with consistent direction across both rounds; latency remains in the seconds range.
 - Translation defaults to Hy-MT3-7B chat; explicit completion URLs configured in older projects remain supported.
 
 ## Documentation

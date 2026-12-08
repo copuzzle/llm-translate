@@ -24,6 +24,23 @@ make setup
 # .venv/bin/python -m pip install -r requirements.txt
 ```
 
+### 安装 llama.cpp 运行时（macOS ARM64）
+
+`llama-b13043` 是 [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) 的 **b13043** 构建在本地的目录名，不是模型。预编译包来自官方 GitHub 的 [b13043 Release](https://github.com/ggml-org/llama.cpp/releases/tag/b13043)，Apple Silicon Mac 无需从源码编译。在本仓库根目录执行：
+
+```bash
+export LLAMA_HOME="${LLAMA_HOME:-$HOME/Documents/ChatGPT/llama}"
+mkdir -p "$LLAMA_HOME/runtime"
+curl --fail --location --retry 3 \
+  https://github.com/ggml-org/llama.cpp/releases/download/b13043/llama-b13043-bin-macos-arm64.tar.gz \
+  -o "$LLAMA_HOME/runtime/llama-b13043-bin-macos-arm64.tar.gz"
+tar -xzf "$LLAMA_HOME/runtime/llama-b13043-bin-macos-arm64.tar.gz" \
+  -C "$LLAMA_HOME/runtime"
+"$LLAMA_HOME/runtime/llama-b13043/llama-server" --version
+```
+
+版本输出应包含 build `13043`、commit `6606b17dd`。请保留解压后的整个目录，包括 `.dylib` 动态库。启动脚本默认使用此处的 `llama-server`；如安装到其他位置，将 `LLAMA_SERVER` 设为可执行文件的绝对路径。该压缩包只包含推理运行时；启动模型前，还需单独获取 GGUF 权重，放到 `$LLAMA_HOME/models/`（或设置 `LLAMA_MODELS_DIR`）。此包仅适用于 macOS ARM64；其他平台需选择上游对应构建，并显式设置 `LLAMA_SERVER` 路径。
+
 ## 快速开始
 
 先启动书籍翻译的默认模型 Hy-MT3-7B（`:18266`）：
@@ -64,13 +81,12 @@ make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口
 | `hy-mt3-7b` | 评测候选，质量最佳 | `chat` | 18266 |
 | `hy-mt3-1.8b` | 同规模对照 | `chat` | 18268 |
 | `qwen3.5-9b-judge` | 盲评裁判（默认） | `judge` / chat | 18267 |
-| `qwen3-8b-judge` | 旧裁判，用于复现历史结论 | `judge` / chat | 18269 |
 
 `hy-mt3-7b-t015`、`hy-mt3-1.8b-t015` 是 temperature=0.15 的实验变体，与基座共用权重和端口，不能和基座同时启动。
 
 ⚠️ 一次只启动需要的服务。M2 Pro / 32GB 上同时常驻多个大模型会耗尽 Metal 显存，推理时报 `Compute error`（日志中为 `Insufficient Memory`），容易被误判成模型损坏。启动全部模型时用 `make model-up` 前先确认内存。
 
-权重统一存放在 `../llama/models/`（官方文件名，清单见该目录 `MANIFEST.json`）；运行时在 `../llama/runtime/llama-b13043/`，旧版 b12803 保留用于回滚。可用 `LLAMA_HOME`、`LLAMA_SERVER`、`LLAMA_MODELS_DIR` 覆盖路径，详见[来源与运行环境](docs/来源与运行环境.md)。
+权重统一存放在 `../llama/models/`（官方文件名，清单见该目录 `MANIFEST.json`）；运行时在 `../llama/runtime/llama-b13043/`。可用 `LLAMA_HOME`、`LLAMA_SERVER`、`LLAMA_MODELS_DIR` 覆盖路径，详见[来源与运行环境](docs/来源与运行环境.md)。
 
 ## 模型评测
 
@@ -92,9 +108,7 @@ make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口
 
 2026-12-07 的主要结论：
 
-- **Hy-MT3-7B 明显优于 HY-MT1.5-1.8B**：旧裁判 Qwen3-8B 下 18:8，新裁判 Qwen3.5-9B 下 24:5，两轮方向一致；延迟仍在秒级。
-- **同规模换代不足以单独替换**：旧裁判下 Hy-MT3-1.8B 对 HY-MT1.5-1.8B 为 12:14，另有 12 段两轮不一致，基本打平。
-- **裁判已从 Qwen3-8B 升级为 Qwen3.5-9B**；不同裁判下的胜负数不可直接跨表比较。
+- **Hy-MT3-7B 明显优于 HY-MT1.5-1.8B**：Qwen3.5-9B 裁判下为 24:5，两轮方向一致；延迟仍在秒级。
 - 翻译默认使用 Hy-MT3-7B chat；旧项目中明确配置的 completion URL 仍可兼容。
 
 ## 文档
