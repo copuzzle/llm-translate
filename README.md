@@ -152,3 +152,21 @@ make test
 `model.kind: "chat"` 可接 OpenAI-compatible 服务，同时配置 `url` 和 `name`；
 默认 completion 保持兼容。`TRANSLATE_WORKERS` 控制单次命令内并行度。
 切换模型时使用独立 cache；同一项目不支持多进程并发写入。
+
+## 翻译指定 Markdown 文件
+
+启动配置中的模型服务后执行（支持 `.md`、`.markdown`）：
+
+```bash
+python -m booktranslate init /absolute/path/article.md --project projects/article
+python -m booktranslate prepare projects/article/project.json
+TRANSLATE_WORKERS=4 python -m booktranslate translate projects/article/project.json
+python -m booktranslate build projects/article/project.json
+python -m booktranslate audit projects/article/project.json
+```
+
+译文位于 `projects/article/output/translated.md`。可编辑项目 JSON 的 `model`
+选择服务；重复 translate 可断点续跑。源文件保持原位。
+Markdown 使用保守的逐行模式，保留代码围栏、缩进代码、文件头 YAML、行内代码、
+链接整体（包括标签）、HTML 标签和 URL。标题与列表前缀保留；复杂嵌套、表格、
+HTML 块和数学公式尚无完整语法级保证，需人工检查。模型引入换行会阻止构建。

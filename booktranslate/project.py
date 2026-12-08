@@ -44,8 +44,8 @@ class Project:
         if not isinstance(self.config, dict):
             raise ValueError(f'Missing project config: {path}')
         self.format = self.config['format']
-        if self.format not in {'pdf', 'epub'}:
-            raise ValueError('format must be pdf or epub')
+        if self.format not in {'pdf', 'epub', 'markdown'}:
+            raise ValueError('format must be pdf, epub or markdown')
         self.source = self.resolve(self.config['source'])
         self.work = self.resolve(self.config.get('work', 'work'))
         self.cache = self.resolve(self.config.get('cache', 'cache'))

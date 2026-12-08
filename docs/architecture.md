@@ -23,3 +23,6 @@ silently change production defaults. Old cache identities remain source based.
 Use a fresh cache directory when changing model or prompt to compare results;
 current caches do not fingerprint the model. Concurrent processes must not write
 the same project/cache; parallelism is supported within one translate invocation.
+
+`formats/markdown.py` implements conservative UTF-8 Markdown extraction,
+protected line assembly and audit through the same format interface.

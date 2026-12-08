@@ -40,3 +40,15 @@ Chrome or Calibre as described in the format guides.
 Fake HTTP tests cover resume, failure, completion/chat request shapes and
 truncation. Generated PDF/EPUB fixtures cover extraction and protected content.
 Installed-package validation checks templates and benchmark data are bundled.
+
+## Markdown
+
+`init` accepts `.md` and `.markdown`, normalized to format `markdown`.
+UTF-8 input is extracted line by line. Fenced/indented code, leading YAML front
+matter, reference definitions and blank/separator lines are copied. Inline code,
+whole inline links/images, HTML tags and URLs are placeholders; headings/list
+prefixes and original line endings are assembled separately. Link labels remain
+untranslated. Full CommonMark/GFM parsing, HTML blocks and math are not supported.
+Build rejects missing translations and introduced newlines. Preview retains
+untranslated lines. Output is translated.md (preview.md for preview). Audit
+compares the file with protected assembly; it does not assess semantic quality.

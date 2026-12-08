@@ -24,3 +24,7 @@ separate project/cache directories for independent books or model comparisons.
 For model comparisons use `mt-benchmark --help`; preserve corpus, parameters,
 judge identity and reports. Benchmark scores are not document acceptance checks.
 See docs/specs/translation.md and docs/architecture.md in the source repository.
+
+Markdown: the same init/prepare/translate/build/audit commands accept a specified
+`.md` or `.markdown` file. Output is `output/translated.md`. Inline link labels
+remain unchanged; review complex Markdown manually (conservative line mode).

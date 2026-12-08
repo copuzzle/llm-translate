@@ -11,9 +11,9 @@ def adapter(project):return importlib.import_module('booktranslate.formats.'+pro
 
 
 def main(argv=None):
-    parser=argparse.ArgumentParser(description='PDF / EPUB book translation workflows')
+    parser=argparse.ArgumentParser(description='PDF / EPUB / Markdown book translation workflows')
     sub=parser.add_subparsers(dest='command',required=True)
-    init=sub.add_parser('init',help='Create a project from a PDF or EPUB; source remains at its original path')
+    init=sub.add_parser('init',help='Create a project from a PDF, EPUB or Markdown; source remains at its original path')
     init.add_argument('source');init.add_argument('--project',required=True);init.add_argument('--title')
     for name in ['prepare','translate','build','audit','status','import-cache','export-pdf']:
         command=sub.add_parser(name);command.add_argument('config')
@@ -26,7 +26,8 @@ def main(argv=None):
             source=Path(args.source).resolve()
             if not source.is_file():raise ValueError(f'Source does not exist: {source}')
             fmt=source.suffix.lower().lstrip('.')
-            if fmt not in {'pdf','epub'}:raise ValueError('Source must be .pdf or .epub')
+            fmt = 'markdown' if fmt in {'md', 'markdown'} else fmt
+            if fmt not in {'pdf','epub','markdown'}:raise ValueError('Source must be .pdf, .epub, .md or .markdown')
             root=Path(args.project).resolve();root.mkdir(parents=True,exist_ok=True)
             path=root/'project.json'
             if path.exists():raise ValueError(f'Project already exists: {path}')
