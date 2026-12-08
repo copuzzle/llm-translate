@@ -16,15 +16,15 @@ With the corresponding local books/ assets available:
 
 ```bash
 .venv/bin/python -m booktranslate prepare examples/lawson.json
-.venv/bin/python -m booktranslate import-cache examples/lawson.json --from books/lawson/work
 .venv/bin/python -m booktranslate status examples/lawson.json
 .venv/bin/python -m booktranslate prepare examples/evals.json
-.venv/bin/python -m booktranslate import-cache examples/evals.json --from books/evals
 .venv/bin/python -m booktranslate build examples/evals.json --preview
 .venv/bin/python -m booktranslate audit examples/evals.json --preview
 ```
 
-New work/cache/output live in each book's workflow/ directory. Cache import matches
+New work/cache/output live in each book's workflow-hy-mt3-7b/ directory. Cache import matches
 exact source text, never page number alone. Broader EPUB extraction can change task
 counts. Reviewed/overrides are explicit data. Archived scripts and old deliverables
 remain snapshots; use status for current progress and review new output independently.
+
+The examples now use Hy-MT3-7B with separate work/cache/output directories; old caches remain historical and are not automatically imported.

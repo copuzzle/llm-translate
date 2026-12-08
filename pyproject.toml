@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "booktranslate"
 version = "0.2.0"
-description = "Local Simplified-Chinese book translation workbench (PDF/EPUB/Markdown) + reusable translation-model benchmark"
+description = "Local multilingual translation workbench (PDF/EPUB/Markdown) + reusable translation-model benchmark"
 requires-python = ">=3.11"
 dependencies = [
     "pymupdf>=2.2",       # PDF extraction + render

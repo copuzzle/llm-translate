@@ -14,6 +14,7 @@ benchmark/corpus/testset.jsonl
 booktranslate/__init__.py
 booktranslate/__main__.py
 booktranslate/core.py
+booktranslate/languages.py
 booktranslate/project.py
 booktranslate/providers.py
 booktranslate/rendering.py
@@ -26,8 +27,14 @@ booktranslate.egg-info/requires.txt
 booktranslate.egg-info/top_level.txt
 booktranslate/formats/__init__.py
 booktranslate/formats/epub.py
+booktranslate/formats/markdown.py
 booktranslate/formats/pdf.py
 booktranslate/templates/epub.json
+booktranslate/templates/markdown.json
 booktranslate/templates/pdf.json
+tests/test_languages.py
+tests/test_markdown.py
+tests/test_model_paths.py
 tests/test_providers.py
+tests/test_text_cli.py
 tests/test_workflows.py

@@ -8,6 +8,8 @@ import re
 import time
 import urllib.request
 
+from .languages import language_tag
+
 TOKEN = re.compile(r'ZXQ\d{3,}QXZ')
 
 
@@ -46,10 +48,15 @@ class Project:
         self.format = self.config['format']
         if self.format not in {'pdf', 'epub', 'markdown'}:
             raise ValueError('format must be pdf, epub or markdown')
+        self.target_language = language_tag(self.config.get('target_language', 'zh-CN'))
         self.source = self.resolve(self.config['source'])
         self.work = self.resolve(self.config.get('work', 'work'))
         self.cache = self.resolve(self.config.get('cache', 'cache'))
         self.output = self.resolve(self.config.get('output', 'output'))
+        if self.target_language != 'zh-CN':
+            self.work /= self.target_language
+            self.cache /= self.target_language
+            self.output /= self.target_language
         self.title = self.config.get('title') or self.source.stem
         self.terms = self.mapping('terms')
         self.overrides = self.mapping('overrides')
@@ -80,6 +87,8 @@ class Project:
         result = read_json(self.work / 'manifest.json')
         if not result:
             raise ValueError('Run prepare first')
+        if result.get('target_language', 'zh-CN') != self.target_language:
+            raise ValueError('Target language changed; run prepare again')
         if result['source_sha256'] != digest(self.source):
             raise ValueError('Source changed; run prepare in a new work/cache directory')
         if result.get('extraction_signature') != self.extraction_signature():
@@ -93,6 +102,8 @@ class Project:
             data = read_json(self.cache / (task['key'] + '.json'))
             if data is None:
                 return None
+            if language_tag(data.get('target_language', 'zh-CN')) != self.target_language:
+                raise ValueError(f"Cache target language mismatch: {task['key']}")
             if data.get('source') != text:
                 raise ValueError(f"Cache source mismatch: {task['key']}")
             result = data.get('translation')
@@ -100,7 +111,7 @@ class Project:
         return result
 
     def save_manifest(self, tasks, **extra):
-        result = dict(schema=1, format=self.format, source=str(self.source),
+        result = dict(schema=1, format=self.format, target_language=self.target_language, source=str(self.source),
                       source_sha256=digest(self.source), extraction_signature=self.extraction_signature(), tasks=tasks, **extra)
         write_json(self.work / 'manifest.json', result)
         return result
@@ -127,7 +138,7 @@ def status(project):
                 missing.append(t['key'])
         except (ValueError, KeyError, json.JSONDecodeError) as exc:
             invalid.append(dict(key=t['key'], error=str(exc)))
-    return dict(format=project.format, tasks=len(manifest['tasks']), unique_tasks=len(tasks),
+    return dict(format=project.format, target_language=project.target_language, tasks=len(manifest['tasks']), unique_tasks=len(tasks),
                 ready=len(tasks)-len(missing)-len(invalid), missing=len(missing),
                 invalid=invalid, needs_ocr=manifest.get('needs_ocr', []),
                 complete=not missing and not invalid and not manifest.get('needs_ocr'))

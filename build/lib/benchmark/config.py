@@ -24,7 +24,8 @@ def model(name):
 
 
 def models_dir():
-    return Path(os.environ.get('LLAMA_MODELS_DIR') or DEFAULT_MODELS_DIR).expanduser()
+    home = Path(os.environ.get('LLAMA_HOME') or DEFAULT_MODELS_DIR.parent).expanduser()
+    return Path(os.environ.get('LLAMA_MODELS_DIR') or home / 'models').expanduser()
 
 
 def resolve_gguf(path):
@@ -35,8 +36,6 @@ def resolve_gguf(path):
 
 def url(name):
     m = model(name)
-    if m['kind'] == 'completion':
-        return f"http://127.0.0.1:{m['port']}/completion"
     return f"http://127.0.0.1:{m['port']}/v1/chat/completions"
 
 
@@ -46,7 +45,4 @@ def build_body(name, text, overrides=None):
     params = dict(m['params'])
     if overrides:
         params.update(overrides)
-    if m['kind'] == 'completion':
-        prompt = ('<｜hy_User｜>' + INSTRUCTION + '\n\n' + text + '<｜hy_Assistant｜>')
-        return dict(prompt=prompt, **params)
     return dict(model=name, messages=[dict(role='user', content=INSTRUCTION + '\n\n' + text)], **params)

@@ -8,27 +8,27 @@
 
 ```bash
 # 0) 启动被测模型（注册表在 models.json）
-./scripts/model_ctl.sh start hy-mt1.5-1.8b
+./scripts/model_ctl.sh start hy-mt3-1.8b
 ./scripts/model_ctl.sh start hy-mt3-7b
 
 # 1) 默认直接使用已入库的 corpus/testset.jsonl
 # 可选重建需本机 books/* 缓存：.venv/bin/python -m benchmark corpus
 
 # 2) 跑译文 + 延迟
-.venv/bin/python -m benchmark run hy-mt1.5-1.8b hy-mt3-7b --out benchmark/results/my-run/results.json
+.venv/bin/python -m benchmark run hy-mt3-1.8b hy-mt3-7b --out benchmark/results/my-run/results.json
 
 # 3) 释放翻译模型内存，启动裁判
-./scripts/model_ctl.sh stop hy-mt1.5-1.8b
+./scripts/model_ctl.sh stop hy-mt3-1.8b
 ./scripts/model_ctl.sh stop hy-mt3-7b
 ./scripts/model_ctl.sh start qwen3.5-9b-judge
 # 两轮交换顺序，只统计一致偏好
-.venv/bin/python -m benchmark judge hy-mt1.5-1.8b hy-mt3-7b --results benchmark/results/my-run/results.json
+.venv/bin/python -m benchmark judge hy-mt3-1.8b hy-mt3-7b --results benchmark/results/my-run/results.json
 
 # 4) 汇总报告
 .venv/bin/python -m benchmark report benchmark/results/my-run/results.json
 
 # 5) 可选：记录正在运行的翻译模型内存（须在第 3 步停止它们之前执行）
-.venv/bin/python -m benchmark mem hy-mt1.5-1.8b hy-mt3-7b
+.venv/bin/python -m benchmark mem hy-mt3-1.8b hy-mt3-7b
 ```
 
 ## 接入一个新模型（迭代新模型时只做这三步）
@@ -36,7 +36,7 @@
 1. 把权重放进共享 llama 目录 `../llama/models/`（**保持上游官方文件名**），在 `models.json` 增加一项
    （label/gguf/port/context/kind/params）；`gguf` 只写文件名，目录由 `LLAMA_MODELS_DIR` 决定。
 2. `./scripts/model_ctl.sh start <新key>` 启动。
-3. 跑上面第 2–4 步，与基线（如 `hy-mt1.5-1.8b`）对比。
+3. 跑上面第 2–4 步，与基线（如 `hy-mt3-1.8b`）对比。
 
 国内从 ModelScope 下载（比 HF 快，支持断点续传）：
 
@@ -47,8 +47,7 @@ curl -L -C - -o Qwen3.5-9B-Q5_K_M.gguf \
 shasum -a 256 Qwen3.5-9B-Q5_K_M.gguf   # 与站点 X-Linked-Etag 对照
 ```
 
-`kind` 有两种请求形态：
-- `completion`：原始 prompt（HY-MT1.5 的 `<|hy_User|>…<|hy_Assistant|>` 原生格式）
+`kind` 支持以下用途：
 - `chat`：`/v1/chat/completions`（Hy-MT3 等 chat 模板模型）
 - `judge`：同样是 chat 请求，但走 `/v1/chat/completions` 且由 `benchmark/judge.py` 调用。
   思考开关写在注册表里：Qwen3.5 用 `"chat_template_kwargs": {"enable_thinking": false}`（走 chat 模板参数）。
@@ -70,3 +69,5 @@ shasum -a 256 Qwen3.5-9B-Q5_K_M.gguf   # 与站点 X-Linked-Etag 对照
 
 每次评测在 `results/<run-id>/` 下保存 `results.json`（逐段译文+延迟）、
 `judge_verdicts.json`（盲评明细）、`summary.json`（汇总）。每次使用新的 run-id，不覆盖历史证据。历史结论见 [结果归档](results/README.zh-CN.md)。
+
+`make bench-compare RUN=new-run-id` 比较 Hy-MT3-1.8B 与 Hy-MT3-7B，需预先启动所需服务；目标目录已存在时拒绝覆盖。

@@ -13,8 +13,6 @@ def request(model, text, overrides=None):
                                  {'Content-Type': 'application/json'})
     with urllib.request.urlopen(req, timeout=600) as resp:
         data = json.load(resp)
-    if config.model(model)['kind'] == 'completion':
-        return data['content'].strip()
     return data['choices'][0]['message']['content'].strip()
 
 

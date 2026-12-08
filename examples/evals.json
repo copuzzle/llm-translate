@@ -3,20 +3,23 @@
   "source": "../books/evals/input/source.epub",
   "title": "AI 工程师的评估实践：系统衡量与改进 AI 应用·简体中文译稿",
   "target_language": "zh-CN",
-  "work": "../books/evals/workflow/work",
-  "cache": "../books/evals/workflow/cache",
-  "output": "../books/evals/workflow/output",
+  "work": "../books/evals/workflow-hy-mt3-7b/work",
+  "cache": "../books/evals/workflow-hy-mt3-7b/cache",
+  "output": "../books/evals/workflow-hy-mt3-7b/output",
   "terms": "evals-terms.json",
   "overrides": "../books/evals/heading-overrides.tsv",
   "reviewed": "../books/evals/reviewed-overrides.json",
   "figure_notes": "../books/evals/figure-notes.json",
   "model": {
-    "url": "http://127.0.0.1:18265/completion",
+    "url": "http://127.0.0.1:18266/v1/chat/completions",
     "workers": 4,
-    "max_tokens": 2500,
-    "temperature": 0.15,
+    "max_tokens": 4096,
+    "temperature": 0.7,
     "chunk_chars": 2300,
-    "retries": 3
+    "retries": 3,
+    "kind": "chat",
+    "name": "hy-mt3-7b",
+    "top_p": 0.6
   },
   "epub": {
     "preserve_documents": [

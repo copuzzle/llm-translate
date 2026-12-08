@@ -2,11 +2,12 @@
 
 # 文档索引
 
-用户文档提供英文和简体中文。翻译引擎目前只输出简体中文。已验证基线为
+用户文档提供英文和简体中文。翻译引擎可配置目标语言标签，默认 `zh-CN`。已验证基线为
 Python 3.13 / macOS ARM64；其他平台需明确配置应用路径并验证。
 
 | 指南 | English | 简体中文 |
 |---|---|---|
+| Target languages / 目标语言 | [Read](en/languages.md) | [阅读](多语言.md) |
 | 使用与排错 | [Read](en/usage.md) | [阅读](使用文档.md) |
 | PDF 流程 | [Read](en/pdf.md) | [阅读](PDF流程.md) |
 | EPUB 流程 | [Read](en/epub.md) | [阅读](EPUB流程.md) |

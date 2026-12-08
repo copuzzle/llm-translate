@@ -3,11 +3,12 @@
 # Documentation
 
 User-facing instructions are available in English and Simplified Chinese. The
-translation engine currently produces Simplified Chinese only. Verified baseline:
+translation engine accepts target language tags (default zh-CN). Verified baseline:
 Python 3.13 / macOS ARM64; other platforms require explicit tool paths and review.
 
 | Guide | English | 简体中文 |
 |---|---|---|
+| Target languages / 目标语言 | [Read](en/languages.md) | [阅读](多语言.md) |
 | Usage and troubleshooting | [Read](en/usage.md) | [阅读](使用文档.md) |
 | PDF workflow | [Read](en/pdf.md) | [阅读](PDF流程.md) |
 | EPUB workflow | [Read](en/epub.md) | [阅读](EPUB流程.md) |

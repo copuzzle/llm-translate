@@ -7,6 +7,11 @@ from booktranslate.providers import HTTPTranslator
 
 
 class ProviderTests(unittest.TestCase):
+    def test_unsupported_legacy_configuration_fails_before_http(self):
+        for cfg in ({'kind': 'completion'}, {'url': 'http://127.0.0.1:18265/completion'}):
+            with self.subTest(config=cfg), self.assertRaises(ValueError):
+                HTTPTranslator(cfg)
+
     def test_chat_request_and_truncation(self):
         requests = []
         class Handler(BaseHTTPRequestHandler):

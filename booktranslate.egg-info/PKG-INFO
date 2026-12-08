@@ -1,7 +1,7 @@
 Metadata-Version: 2.4
 Name: booktranslate
 Version: 0.2.0
-Summary: Local Simplified-Chinese book translation workbench (PDF/EPUB) + reusable translation-model benchmark
+Summary: Local multilingual translation workbench (PDF/EPUB/Markdown) + reusable translation-model benchmark
 Requires-Python: >=3.11
 Requires-Dist: pymupdf>=2.2
 Requires-Dist: lxml>=6.2

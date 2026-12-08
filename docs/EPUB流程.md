@@ -25,8 +25,8 @@ EPUB → container / OPF / spine
 | 配置 | 默认值 | 作用 |
 |---|---|---|
 | preserve_documents | [] | 文档包路径正则表达式；保留匹配文档正文，标题仍可翻译，例如参考文献 |
-| localize_references | true | 将 Chapter/Figure/Table/Example 的数字引用显示为中文 |
-| example_notes | false | 从代码块中的 Python 字符串、注释或非 Python 示例抽取自然语言，另附中文阅读对照 |
+| localize_references | true | 仅目标为 zh-CN 时将数字引用显示为中文；其他目标保留原引用 |
+| example_notes | false | 从代码块中的 Python 字符串、注释或非 Python 示例抽取自然语言，另附目标语言阅读对照 |
 
 `figure_notes` 为可选的图片文件名 → 中文说明字典，不替换原图。存在同名图片时应先检查映射是否歧义。附注仅为译者辅助，不能冒充原书正文。
 
@@ -40,7 +40,7 @@ swift scripts/ocr.swift '/absolute/path/png-directory' > figure-ocr.json
 
 ## 构建与审计
 
-build 会更新 OPF 标题与语言、保留原 spine、写回翻译后的 NCX/nav，独立加入中文样式和机器译稿说明。mimetype 位于 ZIP 第一项且不压缩；原图、字体等资源按原路径保留。翻译缺失时只允许预览构建。
+build 会更新 OPF 标题与语言、保留原 spine、写回翻译后的 NCX/nav，独立加入阅读样式和机器译稿说明。mimetype 位于 ZIP 第一项且不压缩；原图、字体等资源按原路径保留。翻译缺失时只允许预览构建。
 
 audit 核对：
 

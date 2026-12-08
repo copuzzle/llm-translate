@@ -1,6 +1,7 @@
 """Conservative line-based Markdown translation with protected code and URLs."""
 import re
 from ..project import task, write_json
+from ..languages import has_letters
 
 PROTECTED = re.compile(r'(`+)[^`\n]*?\1|!?\[[^\]\n]*\]\([^\n]*?\)|<[^>\n]+>|https?://[^\s<>]+')
 
@@ -40,7 +41,7 @@ def prepare(project):
         if re.search(r'ZXQ\d{3,}QXZ', body):
             raise ValueError('Source contains reserved ZXQ placeholders')
         masked = PROTECTED.sub(protect, body)
-        if not re.search(r'[A-Za-z]{2}', re.sub(r'ZXQ\d{3,}QXZ', '', masked)):
+        if not has_letters(re.sub(r'ZXQ\d{3,}QXZ', '', masked)):
             records.append(dict(raw=line)); continue
         t = task(masked, line=number+1)
         tasks.append(t)

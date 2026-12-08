@@ -15,7 +15,7 @@ llama-b13043 is the extracted directory for the official
 not a model. Follow the [README installation commands](../../README.md#install-the-llamacpp-runtime-macos-arm64)
 to download the macOS ARM64 prebuilt archive and extract it. Keep the entire
 folder including dynamic libraries. Expected version: build 13043, commit 6606b17dd.
-The runtime supports the completion and chat endpoints used here. Other platforms
+The project uses the runtime’s OpenAI-compatible chat endpoint. Other platforms
 need a matching upstream binary and an explicit LLAMA_SERVER path.
 
 | Variable | Default / scope |
@@ -23,8 +23,6 @@ need a matching upstream binary and an explicit LLAMA_SERVER path.
 | LLAMA_HOME | $HOME/Documents/ChatGPT/llama; shared runtime and weights root |
 | LLAMA_SERVER | $LLAMA_HOME/runtime/llama-b13043/llama-server |
 | LLAMA_MODELS_DIR | $LLAMA_HOME/models; independent weight-directory override |
-| MODEL_PATH | Single GGUF override for scripts/start_model.sh only |
-| TRANSLATE_PORT | Port override for scripts/start_model.sh only |
 
 A sibling ../llama directory is equivalent only in the original folder layout.
 No local manifest, runtime, weights or personal filesystem paths are required

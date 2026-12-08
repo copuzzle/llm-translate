@@ -85,14 +85,14 @@ class WorkflowTests(unittest.TestCase):
             def do_POST(self):
                 data=json.loads(self.rfile.read(int(self.headers['Content-Length'])));requests.append(data)
                 import re
-                tokens=re.findall(r'ZXQ\d{3,}QXZ',data['prompt'].split('\n\n',1)[1])
-                payload=json.dumps({'content':'已翻译的中文章节 '+''.join(tokens),'stopped_limit':Handler.fail}).encode()
+                tokens=re.findall(r'ZXQ\d{3,}QXZ',data['messages'][0]['content'].split('\n\n',1)[1])
+                payload=json.dumps({'choices':[{'message':{'content':'已翻译的中文章节 '+''.join(tokens)},'finish_reason':'length' if Handler.fail else 'stop'}]}).encode()
                 self.send_response(200);self.end_headers();self.wfile.write(payload)
             def log_message(self,*args):pass
         server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         try:
-            config=p.config;config['model']['kind']='completion';config['model']['url']=f'http://127.0.0.1:{server.server_port}/completion'
+            config=p.config;config['model']['kind']='chat';config['model']['url']=f'http://127.0.0.1:{server.server_port}/v1/chat/completions'
             config['model']['retries']=1
             write_json(p.config_path,config)
             self.assertEqual(self.run_cli('translate',p.config_path,'--limit','1'),0)

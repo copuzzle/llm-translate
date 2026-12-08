@@ -3,7 +3,7 @@
 [简体中文](../PDF流程.md) | [Documentation index](../README.md)
 
 Text-layer PDFs are extracted per original page, translated through the shared
-cache, assembled as Chinese HTML and rendered with Chrome. Original figure pages
+cache, assembled as target-language HTML and rendered with Chrome. Original figure pages
 can be appended. This reflows the text; it does not reproduce the source layout.
 Review columns, tables, reading order, hyphenation and sentences crossing pages.
 

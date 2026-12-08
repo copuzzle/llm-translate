@@ -2,11 +2,11 @@
 
 # PDF / EPUB / Markdown Translation Workbench
 
-A local pipeline for translating books into Simplified Chinese, plus a reusable benchmark for evaluating translation models. Translation is organized by **input format**: a new book is wired in through a project configuration, and every format shares the same model calls, cache, resume support and inspection entry points. The benchmark compares models on quality, latency and memory to inform model selection.
+A local pipeline for translating books into a chosen target language, plus a reusable benchmark for evaluating translation models. Translation is organized by **input format**: a new book is wired in through a project configuration, and every format shares the same model calls, cache, resume support and inspection entry points. The benchmark compares models on quality, latency and memory to inform model selection.
 
 | Input | How it works | Default output |
 |---|---|---|
-| PDF with a text layer | Extract per page → translate → Chinese typesetting → append original figure pages | HTML + PDF |
+| PDF with a text layer | Extract per page → translate → target-language typesetting → append original figure pages | HTML + PDF |
 | Markdown | Protect code and links → translate text lines → assemble | Markdown |
 | EPUB 2 / EPUB 3 | Discover OPF and reading order → structured extraction → translate → write back, preserving resources | EPUB, optionally converted to PDF |
 
@@ -48,7 +48,6 @@ Download the GGUF weights using [Runtime and models](docs/en/runtime.md#download
 
 ```bash
 ./scripts/model_ctl.sh start hy-mt3-7b
-# scripts/start_model.sh launches the separate legacy HY-MT1.5 completion service
 ```
 
 In another terminal:
@@ -78,7 +77,6 @@ make model-up MODEL=hy-mt3-7b          # start just one (Makefile equivalent)
 
 | key | Role | Request shape | Port |
 |---|---|---|---|
-| `hy-mt1.5-1.8b` | Legacy completion baseline | `completion` | 18265 |
 | `hy-mt3-7b` | Default book-translation model | `chat` | 18266 |
 | `hy-mt3-1.8b` | Same-size comparison | `chat` | 18268 |
 | `qwen3.5-9b-judge` | Blind judge (default) | `judge` / chat | 18267 |
@@ -94,29 +92,28 @@ By default, weights are stored under `$LLAMA_HOME/models/` (`$HOME/Documents/Cha
 The corpus is fixed at 40 technical English paragraphs (16 short / 16 medium / 8 long, with human references). Blind judging is the primary criterion: a neutral judge receives A/B in random order over two rounds with the order swapped, and only consistently preferred wins across both rounds are counted. chrF / charBLEU / terminology retention are recorded for reference only — the reference translations come from revised outputs of an older model, so those metrics carry a systematic bias.
 
 ```bash
-./scripts/model_ctl.sh start hy-mt1.5-1.8b
+./scripts/model_ctl.sh start hy-mt3-1.8b
 ./scripts/model_ctl.sh start hy-mt3-7b
 
-.venv/bin/python -m benchmark run hy-mt1.5-1.8b hy-mt3-7b \
+.venv/bin/python -m benchmark run hy-mt3-1.8b hy-mt3-7b \
   --out benchmark/results/my-run/results.json
-./scripts/model_ctl.sh stop hy-mt1.5-1.8b
+./scripts/model_ctl.sh stop hy-mt3-1.8b
 ./scripts/model_ctl.sh stop hy-mt3-7b
 ./scripts/model_ctl.sh start qwen3.5-9b-judge
-.venv/bin/python -m benchmark judge hy-mt1.5-1.8b hy-mt3-7b \
+.venv/bin/python -m benchmark judge hy-mt3-1.8b hy-mt3-7b \
   --results benchmark/results/my-run/results.json
 .venv/bin/python -m benchmark report benchmark/results/my-run/results.json
 ```
 
 For the full workflow, adding new models and overriding parameters, see the [benchmark workbench](benchmark/README.md); for earlier conclusions see the [results archive](benchmark/results/README.md).
 
-Key conclusions as of 2026-12-07:
+Current translation service:
 
-- **Hy-MT3-7B is clearly better than HY-MT1.5-1.8B**: 24:5 under the Qwen3.5-9B judge, with consistent direction across both rounds; latency remains in the seconds range.
-- Translation defaults to Hy-MT3-7B chat; explicit completion URLs configured in older projects remain supported.
+- Translation uses Hy-MT3-7B chat by default; only OpenAI-compatible chat services are supported.
 
 ## Documentation
 
-English and Chinese guides are listed in the [documentation index](docs/README.md). Translation output currently supports Simplified Chinese only.
+English and Chinese guides are listed in the [documentation index](docs/README.md). Choose a target language with `--target-language` (default `zh-CN`).
 
 - [Usage guide](docs/en/usage.md): consolidated commands, project configuration, cache and troubleshooting.
 - [PDF pipeline](docs/en/pdf.md): text extraction, scanned pages, figures and pagination.
@@ -143,7 +140,6 @@ examples/             Existing book configurations for both formats
 books/                Imported book data, manual revisions and past deliverables
 scripts/
   model_ctl.sh        Unified model service management (start/stop/status/mem)
-  start_model.sh      Legacy single-model HY-MT1.5 launcher (kept for compatibility)
   start_qwen35_chat.sh Historical script: Qwen3.5 Q4 download and launch
   epub_pdf.sh         EPUB → PDF (Calibre)
   status.py           Batch status of the example projects
@@ -168,7 +164,22 @@ Model weights are not stored in this repository. They live in `$LLAMA_HOME/model
 
 ## Agent development and reuse
 
-Start with [AGENTS.md](AGENTS.md) for the development entry points, [architecture](docs/architecture.md) for module responsibilities, and the [translation spec](docs/specs/translation.md) for behavioural contracts. Other agents can load the [booktranslate skill](skills/booktranslate/SKILL.md) and call the installed CLI. `model.kind: "chat"` can point at an OpenAI-compatible service by setting both `url` and `name`; the default is chat / hy-mt3-7b, and explicit completion configurations remain supported. `TRANSLATE_WORKERS` controls parallelism within a single command. Each model uses its own cache; concurrent multi-process writes to the same project are not supported.
+Start with [AGENTS.md](AGENTS.md) for the development entry points, [architecture](docs/architecture.md) for module responsibilities, and the [translation spec](docs/specs/translation.md) for behavioural contracts. Other agents can load the [booktranslate skill](skills/booktranslate/SKILL.md) and call the installed CLI. `model.kind: "chat"` can point at an OpenAI-compatible service by setting both `url` and `name`; the default is chat / hy-mt3-7b, only chat services are supported. `TRANSLATE_WORKERS` controls parallelism within a single command. Each model uses its own cache; concurrent multi-process writes to the same project are not supported.
+
+## Choose the output language
+
+```bash
+.venv/bin/python -m booktranslate init /absolute/path/book.epub --project projects/book-fr --target-language fr
+.venv/bin/python -m booktranslate text '你好，世界！' --target-language en
+```
+
+Set `target_language` in project.json for an existing project. Use language tags
+such as en, fr, de, es, ja, ko, ar, zh-CN or zh-TW; actual language quality depends
+on the configured model. The default remains zh-CN. Non-default targets use
+language subdirectories under work/cache/output, so changing the target does not
+silently reuse another language's translations. Run prepare for each new target;
+provide terminology and manual revisions in that target language. See the
+[language guide](docs/en/languages.md) for cache compatibility and limitations.
 
 ## Translating a Markdown file
 
@@ -196,4 +207,4 @@ No project needed (start the corresponding model service first):
 .venv/bin/python -m booktranslate text "Hello!" --json
 ```
 
-By default stdout contains only the Simplified Chinese translation; `--json` prints `{"translation":"…"}`. `--timeout` (seconds), `TRANSLATE_URL` and the existing credential environment variables are supported; no cache or project files are created.
+Stdout contains only the translation in the selected language (default zh-CN); `--json` prints `{"translation":"…"}`. `--timeout` (seconds), `TRANSLATE_URL` and the existing credential environment variables are supported; no cache or project files are created.

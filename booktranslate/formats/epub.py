@@ -12,6 +12,7 @@ import tokenize
 import zipfile
 from lxml import etree as E
 from ..project import task, write_json, TOKEN
+from ..languages import has_letters, direction, notice, font_family
 
 BLOCK={'p','h1','h2','h3','h4','h5','h6','caption','figcaption','dt','dd','th','td','li'}
 SKIP={'pre','code','math','svg','script','style'}
@@ -88,7 +89,7 @@ def plan(project,pkg):
                 if tag(el) not in BLOCK or any(tag(a) in SKIP or a.get('translate')=='no' for a in [el,*el.iterancestors()]):continue
                 if any(tag(c) in BLOCK for c in el.iterdescendants()):continue
                 if kept and tag(el) not in {'h1','h2','h3'}:continue
-                text,protected,ids=serialize(el,cfg.get('localize_references',True))
+                text,protected,ids=serialize(el,cfg.get('localize_references',True) and project.target_language == 'zh-CN')
                 if not text:continue
                 selected.append(el)
                 tasks.append(task(text,kind='block',name=name,xpath=tree.getroottree().getpath(el),protected=protected,ids=ids))
@@ -99,7 +100,7 @@ def plan(project,pkg):
                 if kept:continue
                 for field in ('text','tail'):
                     text=getattr(el,field)
-                    if not text or not re.search('[A-Za-z]{2}',text):continue
+                    if not text or not has_letters(text):continue
                     # Tail is outside its element, so use the parent's protection context.
                     context=el if field=='text' else el.getparent()
                     if context is None:continue
@@ -154,7 +155,7 @@ def build(project,preview=False):
                 setattr(el,field,(' ' if old[:1].isspace() else '')+translated+(' ' if old[-1:].isspace() else ''))
             else:
                 # Re-serialize now to include already translated link labels.
-                _,protected,_=serialize(el,cfg.get('localize_references',True))
+                _,protected,_=serialize(el,cfg.get('localize_references',True) and project.target_language == 'zh-CN')
                 s=escape(translated)
                 for i,raw in enumerate(protected):s=s.replace(f'ZXQ{i:03}QXZ',raw)
                 s=''.join('<span xmlns="'+X+'" id="'+escape(i,quote=True)+'"></span>' for i in t['ids'])+s
@@ -167,7 +168,7 @@ def build(project,preview=False):
         for rec in manifest.get('examples',[]):
             pre=trees[rec['name']].xpath('//*[local-name()="pre"]')[rec['index']]
             box=E.Element('{'+X+'}div',{'class':'translation-example'})
-            E.SubElement(box,'{'+X+'}p').text='译者附注｜代码自然语言中文阅读对照'
+            E.SubElement(box,'{'+X+'}p').text=('译者附注｜代码阅读对照' if project.target_language.startswith('zh') else 'Translator note | Code reading guide')
             for key in rec['keys']:
                 t=next(t for t in manifest['tasks'] if t['key']==key)
                 text=project.cached(t)
@@ -175,32 +176,36 @@ def build(project,preview=False):
             if len(box)>1:pre.addnext(box)
         notes=project.mapping('figure_notes')
         for name,tree in pkg['docs'].items():
-            tree.set('lang','zh-CN');tree.set('{http://www.w3.org/XML/1998/namespace}lang','zh-CN')
+            tree.set('lang',project.target_language);tree.set('{http://www.w3.org/XML/1998/namespace}lang',project.target_language)
+            tree.set('dir',direction(project.target_language))
             for image in tree.xpath('//*[local-name()="img"]'):
                 text=notes.get(PurePosixPath(image.get('src','')).name)
                 if text:
-                    p=E.Element('{'+X+'}p',{'class':'translator-figure-note'});p.text='译者附注｜'+text
+                    p=E.Element('{'+X+'}p',{'class':'translator-figure-note'});p.text=('译者附注｜' if project.target_language.startswith('zh') else 'Translator note | ')+text
                     container=image
                     if tag(container.getparent())=='a':container=container.getparent()
                     container.addnext(p)
             # Inject an independent stylesheet; never assume stylesheet.css or overwrite source assets.
             head=tree.find('{*}head')
             if head is not None:
-                E.SubElement(head,'{'+X+'}style').text=CSS
+                E.SubElement(head,'{'+X+'}style').text=CSS.replace('"Songti SC","Noto Serif CJK SC",serif',font_family(project.target_language))
         first=next((name for name in pkg['spine'] if name in pkg['docs']),None)
         if first:
             body=pkg['docs'][first].find('{*}body')
             if body is not None:
                 note=E.Element('{'+X+'}aside',{'class':'translation-example'})
-                note.text='非官方机器辅助简体中文译稿，未经逐句人工校对。'+('预览包含未译内容。' if preview else '')
+                note.text=notice(project.target_language,preview)
                 body.insert(0,note)
         for name,tree in trees.items():updates[name]=E.tostring(tree,encoding='utf-8',xml_declaration=True)
         metadata=pkg['opf'].find('{*}metadata')
         if metadata is None:raise ValueError('OPF metadata missing')
-        for local,value in [('title',project.title),('language','zh-CN')]:
+        for local,value in [('title',project.title),('language',project.target_language)]:
             node=metadata.find('{http://purl.org/dc/elements/1.1/}'+local)
             if node is None:node=E.SubElement(metadata,'{http://purl.org/dc/elements/1.1/}'+local)
             node.text=value
+        spine=pkg['opf'].find('{*}spine')
+        if spine is not None and pkg['opf'].get('version','').startswith('3'):
+            spine.set('page-progression-direction',direction(project.target_language))
         updates[pkg['opf_name']]=E.tostring(pkg['opf'],encoding='utf-8',xml_declaration=True)
         project.output.mkdir(parents=True,exist_ok=True)
         target=project.output/('preview.epub' if preview else 'translated.epub')

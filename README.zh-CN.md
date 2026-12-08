@@ -2,11 +2,11 @@
 
 # PDF / EPUB / Markdown 翻译工作台
 
-本地简体中文书籍翻译流程，以及可复用的翻译模型评测工作台。翻译按**输入格式**组织：新书通过项目配置接入，共用模型调用、缓存、断点续跑和检查入口；评测用于比较不同模型的质量、延迟与内存，为选型提供依据。
+可指定目标语言的本地书籍翻译流程，以及可复用的翻译模型评测工作台。翻译按**输入格式**组织：新书通过项目配置接入，共用模型调用、缓存、断点续跑和检查入口；评测用于比较不同模型的质量、延迟与内存，为选型提供依据。
 
 | 输入 | 工作方式 | 默认输出 |
 |---|---|---|
-| 有文字层的 PDF | 按页提取 → 翻译 → 中文排版 → 附原版图表页 | HTML + PDF |
+| 有文字层的 PDF | 按页提取 → 翻译 → 目标语言排版 → 附原版图表页 | HTML + PDF |
 | Markdown | 保护代码和链接 → 逐行翻译 → 回填 | Markdown |
 | EPUB 2 / EPUB 3 | 发现 OPF 与阅读顺序 → 结构化提取 → 翻译 → 回填、保留资源 | EPUB，可选转换 PDF |
 
@@ -48,7 +48,6 @@ tar -xzf "$LLAMA_HOME/runtime/llama-b13043-bin-macos-arm64.tar.gz" \
 
 ```bash
 ./scripts/model_ctl.sh start hy-mt3-7b
-# scripts/start_model.sh 用于独立的旧 HY-MT1.5 completion 服务
 ```
 
 另一个终端：
@@ -78,7 +77,6 @@ make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口
 
 | key | 角色 | 请求形态 | 端口 |
 |---|---|---|---|
-| `hy-mt1.5-1.8b` | 旧 completion 基线 | `completion` | 18265 |
 | `hy-mt3-7b` | 书籍翻译默认模型 | `chat` | 18266 |
 | `hy-mt3-1.8b` | 同规模对照 | `chat` | 18268 |
 | `qwen3.5-9b-judge` | 盲评裁判（默认） | `judge` / chat | 18267 |
@@ -94,29 +92,28 @@ make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口
 评测语料固定为 40 段技术英文（16 短 / 16 中 / 8 长，附人工参考），以盲评为主要判据：中性裁判对 A/B 随机排序，两轮交换顺序，只统计两轮偏好一致的“一致胜出”。chrF / charBLEU / 术语保留只作记录——参考译文来自旧模型修订版，指标存在系统性偏差。
 
 ```bash
-./scripts/model_ctl.sh start hy-mt1.5-1.8b
+./scripts/model_ctl.sh start hy-mt3-1.8b
 ./scripts/model_ctl.sh start hy-mt3-7b
 
-.venv/bin/python -m benchmark run hy-mt1.5-1.8b hy-mt3-7b \
+.venv/bin/python -m benchmark run hy-mt3-1.8b hy-mt3-7b \
   --out benchmark/results/my-run/results.json
-./scripts/model_ctl.sh stop hy-mt1.5-1.8b
+./scripts/model_ctl.sh stop hy-mt3-1.8b
 ./scripts/model_ctl.sh stop hy-mt3-7b
 ./scripts/model_ctl.sh start qwen3.5-9b-judge
-.venv/bin/python -m benchmark judge hy-mt1.5-1.8b hy-mt3-7b \
+.venv/bin/python -m benchmark judge hy-mt3-1.8b hy-mt3-7b \
   --results benchmark/results/my-run/results.json
 .venv/bin/python -m benchmark report benchmark/results/my-run/results.json
 ```
 
 完整流程、新增模型接入和参数覆盖见[评测工作台](benchmark/README.zh-CN.md)，历史结论见[结果归档](benchmark/results/README.zh-CN.md)。
 
-2026-12-07 的主要结论：
+当前翻译服务：
 
-- **Hy-MT3-7B 明显优于 HY-MT1.5-1.8B**：Qwen3.5-9B 裁判下为 24:5，两轮方向一致；延迟仍在秒级。
-- 翻译默认使用 Hy-MT3-7B chat；旧项目中明确配置的 completion URL 仍可兼容。
+- 翻译默认使用 Hy-MT3-7B chat；仅支持 OpenAI-compatible chat 服务。
 
 ## 文档
 
-中英文指南见[文档索引](docs/README.zh-CN.md)。翻译输出目前仅支持简体中文。
+中英文指南见[文档索引](docs/README.zh-CN.md)。通过 `--target-language` 选择目标语言，默认 `zh-CN`。
 
 - [使用文档](docs/使用文档.md)：统一命令、项目配置、缓存和排错。
 - [PDF 流程](docs/PDF流程.md)：文字提取、扫描页处理、图表与分页。
@@ -143,7 +140,6 @@ examples/             两种格式的现有书籍配置示例
 books/                已迁入的书籍数据、人工修订与历史成品
 scripts/
   model_ctl.sh        模型服务统一管理（start/stop/status/mem）
-  start_model.sh      旧版 HY-MT1.5 单模型启动入口（保留兼容）
   start_qwen35_chat.sh 历史脚本：Qwen3.5 Q4 下载与启动
   epub_pdf.sh         EPUB → PDF（Calibre）
   status.py           批量查看示例项目状态
@@ -172,8 +168,17 @@ make test
 行为约定见[翻译规格](docs/specs/translation.md)。其他 Agent 可加载
 [booktranslate skill](skills/booktranslate/SKILL.md)，通过安装后的 CLI 调用。
 `model.kind: "chat"` 可接 OpenAI-compatible 服务，同时配置 `url` 和 `name`；
-默认使用 chat / hy-mt3-7b；显式 completion 配置保持兼容。`TRANSLATE_WORKERS` 控制单次命令内并行度。
+默认使用 chat / hy-mt3-7b；仅支持 chat 服务。`TRANSLATE_WORKERS` 控制单次命令内并行度。
 切换模型时使用独立 cache；同一项目不支持多进程并发写入。
+
+## 指定输出语言
+
+```bash
+.venv/bin/python -m booktranslate init /absolute/path/book.epub --project projects/book-fr --target-language fr
+.venv/bin/python -m booktranslate text '你好，世界！' --target-language en
+```
+
+已有项目可修改 project.json 的 `target_language`。支持 en、fr、de、es、ja、ko、ar、zh-CN、zh-TW 等语言标签，实际语言质量取决于模型。默认仍为 zh-CN；其他目标的 work/cache/output 使用语言子目录，切换语言不会静默复用另一种语言的译文。新目标需重新 prepare，并提供该目标语言的术语与人工修订。详见[多语言说明](docs/多语言.md)。
 
 ## 翻译指定 Markdown 文件
 
@@ -205,5 +210,5 @@ HTML 块和数学公式尚无完整语法级保证，需人工检查。模型引
 .venv/bin/python -m booktranslate text "Hello!" --json
 ```
 
-默认 stdout 仅输出简体中文译文；`--json` 输出 `{"translation":"…"}`。
+stdout 仅输出所选目标语言的译文（默认 zh-CN）；`--json` 输出 `{"translation":"…"}`。
 支持 `--timeout`（秒）、`TRANSLATE_URL` 及既有凭据环境变量；不创建缓存或项目文件。

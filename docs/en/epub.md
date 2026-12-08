@@ -15,10 +15,10 @@ Ordinary inline emphasis may be flattened during block replacement.
 | epub field | Default | Meaning |
 |---|---|---|
 | preserve_documents | [] | Regexes over package paths; preserve matching document bodies (titles can still translate) |
-| localize_references | true | Chinese labels for numbered Chapter/Figure/Table/Example references |
-| example_notes | false | Chinese reading notes for natural-language strings/comments in code examples |
+| localize_references | true | Chinese labels for numbered references (only when target is zh-CN; otherwise preserved) |
+| example_notes | false | Target-language reading notes for natural-language strings/comments in code examples |
 
-figure_notes maps image filenames to Chinese translator notes without replacing
+figure_notes maps image filenames to Target-language translator notes without replacing
 images. Check ambiguity when filenames repeat. These are translator additions,
 not original text. Optional macOS-only OCR:
 
@@ -27,9 +27,9 @@ swift scripts/ocr.swift /absolute/path/png-directory > figure-ocr.json
 ```
 
 This recognizes English in PNGs; it does not translate or edit the image. Review
-the OCR and enter Chinese explanations in figure_notes before building.
+the OCR and enter Target-language explanations in figure_notes before building.
 
-build updates OPF title/language, NCX/nav and adds Chinese CSS and a machine-assisted
+build updates OPF title/language, NCX/nav and adds Reading CSS and a machine-assisted
 translation notice. It preserves the spine and asset paths. mimetype is first in
 the ZIP and uncompressed. Missing translations permit only a preview build.
 

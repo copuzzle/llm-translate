@@ -8,8 +8,9 @@ formats → project / rendering. Benchmark remains an independent experiment pac
 |---|---|
 | booktranslate/project.py | Configuration, identity, manifests, cache and validation |
 | booktranslate/translation.py | Deduplication, bounded threads, retries, chunking, resume |
-| booktranslate/providers.py | HY completion and OpenAI-compatible chat HTTP adapters |
+| booktranslate/providers.py | OpenAI-compatible chat HTTP adapter |
 | booktranslate/formats/ | PDF/EPUB/Markdown prepare, build and structural audit |
+| booktranslate/languages.py | Language tags, prompt names, direction and font fallbacks |
 | booktranslate/rendering.py | Chrome PDF rendering |
 | benchmark/ | Registry, corpus, runner, metrics, blind judge, reports, memory |
 | benchmark/results/ | Versioned experimental evidence |
@@ -26,3 +27,6 @@ the same project/cache; parallelism is supported within one translate invocation
 
 `formats/markdown.py` implements conservative UTF-8 Markdown extraction,
 protected line assembly and audit through the same format interface.
+
+Non-default target languages namespace work/cache/output; manifests and cache
+records carry target_language. Untagged historical state is treated as zh-CN.
