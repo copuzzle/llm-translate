@@ -1,6 +1,8 @@
 # Agent development harness
 
-Read README.md, docs/architecture.md and docs/specs/translation.md before editing.
+Read README.md (English) or README.zh-CN.md (Chinese), docs/architecture.md and
+docs/specs/translation.md before editing. Keep both READMEs in sync when user-facing
+behaviour changes.
 Use docs/plans/ for plans and verification evidence for changes spanning modules.
 
 - Document formats own extraction, assembly and structural audit only.
