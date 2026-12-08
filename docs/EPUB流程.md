@@ -1,3 +1,5 @@
+[English](en/epub.md) | [文档索引](README.zh-CN.md)
+
 # EPUB 输入流程
 
 ## 适用范围与包发现

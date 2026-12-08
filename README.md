@@ -1,12 +1,13 @@
 [简体中文](README.zh-CN.md) | **English**
 
-# PDF / EPUB Book Translation Workbench
+# PDF / EPUB / Markdown Translation Workbench
 
 A local pipeline for translating books into Simplified Chinese, plus a reusable benchmark for evaluating translation models. Translation is organized by **input format**: a new book is wired in through a project configuration, and every format shares the same model calls, cache, resume support and inspection entry points. The benchmark compares models on quality, latency and memory to inform model selection.
 
 | Input | How it works | Default output |
 |---|---|---|
 | PDF with a text layer | Extract per page → translate → Chinese typesetting → append original figure pages | HTML + PDF |
+| Markdown | Protect code and links → translate text lines → assemble | Markdown |
 | EPUB 2 / EPUB 3 | Discover OPF and reading order → structured extraction → translate → write back, preserving resources | EPUB, optionally converted to PDF |
 
 Scanned PDFs are reported as pages awaiting OCR; automatic whole-book OCR is not included yet. Only unencrypted, parseable EPUBs are supported; complex layouts still require manual verification. The two existing books are examples of configuration and cache reuse — the shared pipeline does not depend on them.
@@ -14,7 +15,7 @@ Scanned PDFs are reported as pages awaiting OCR; automatic whole-book OCR is not
 ## Requirements and installation
 
 - Python 3.11+; the current baseline is Python 3.13 / macOS ARM64.
-- Model runtimes and weights live in the shared llama directory `../llama/`, not in this repository; the default runtime is llama.cpp b13043.
+- Model runtimes and weights live in `$LLAMA_HOME` (default `$HOME/Documents/ChatGPT/llama`), not in this repository; the default runtime is llama.cpp b13043.
 - PDF typesetting depends on a local Chrome; EPUB → PDF depends on Calibre; in-figure OCR assistance depends on macOS Swift / Vision.
 
 ```bash
@@ -43,11 +44,11 @@ The version output should include build `13043` and commit `6606b17dd`. Keep the
 
 ## Quick start
 
-First start the default book-translation model Hy-MT3-7B (`:18266`):
+Download the GGUF weights using [Runtime and models](docs/en/runtime.md#download-the-default-translation-weights), then start the default book-translation model Hy-MT3-7B (`:18266`):
 
 ```bash
 ./scripts/model_ctl.sh start hy-mt3-7b
-# the legacy entry point still works: ./scripts/start_model.sh
+# scripts/start_model.sh launches the separate legacy HY-MT1.5 completion service
 ```
 
 In another terminal:
@@ -77,8 +78,8 @@ make model-up MODEL=hy-mt3-7b          # start just one (Makefile equivalent)
 
 | key | Role | Request shape | Port |
 |---|---|---|---|
-| `hy-mt1.5-1.8b` | Default book-translation model | `completion` | 18265 |
-| `hy-mt3-7b` | Benchmark candidate, best quality | `chat` | 18266 |
+| `hy-mt1.5-1.8b` | Legacy completion baseline | `completion` | 18265 |
+| `hy-mt3-7b` | Default book-translation model | `chat` | 18266 |
 | `hy-mt3-1.8b` | Same-size comparison | `chat` | 18268 |
 | `qwen3.5-9b-judge` | Blind judge (default) | `judge` / chat | 18267 |
 
@@ -86,7 +87,7 @@ make model-up MODEL=hy-mt3-7b          # start just one (Makefile equivalent)
 
 ⚠️ Start only the services you need. Keeping several large models resident at once on an M2 Pro / 32GB exhausts Metal memory; inference then fails with `Compute error` (`Insufficient Memory` in the logs), which is easily mistaken for a corrupted model. Check available memory before running `make model-up` to start every model.
 
-Weights are stored under `../llama/models/` (official file names; see `MANIFEST.json` in that directory), and runtimes under `../llama/runtime/llama-b13043/`. Paths can be overridden with `LLAMA_HOME`, `LLAMA_SERVER` and `LLAMA_MODELS_DIR`; see [Sources and runtime environment](docs/来源与运行环境.md) (Chinese).
+By default, weights are stored under `$LLAMA_HOME/models/` (`$HOME/Documents/ChatGPT/llama/models`) (upstream filenames; a local `MANIFEST.json` may record inventory), and runtimes under `$LLAMA_HOME/runtime/llama-b13043/`. Paths can be overridden with `LLAMA_HOME`, `LLAMA_SERVER` and `LLAMA_MODELS_DIR`; see [Sources and runtime environment](docs/en/runtime.md).
 
 ## Model benchmark
 
@@ -97,11 +98,13 @@ The corpus is fixed at 40 technical English paragraphs (16 short / 16 medium / 8
 ./scripts/model_ctl.sh start hy-mt3-7b
 
 .venv/bin/python -m benchmark run hy-mt1.5-1.8b hy-mt3-7b \
-  --out benchmark/results/<run>/results.json
+  --out benchmark/results/my-run/results.json
+./scripts/model_ctl.sh stop hy-mt1.5-1.8b
+./scripts/model_ctl.sh stop hy-mt3-7b
+./scripts/model_ctl.sh start qwen3.5-9b-judge
 .venv/bin/python -m benchmark judge hy-mt1.5-1.8b hy-mt3-7b \
-  --results benchmark/results/<run>/results.json
-.venv/bin/python -m benchmark report benchmark/results/<run>/results.json
-./scripts/model_ctl.sh mem hy-mt1.5-1.8b hy-mt3-7b
+  --results benchmark/results/my-run/results.json
+.venv/bin/python -m benchmark report benchmark/results/my-run/results.json
 ```
 
 For the full workflow, adding new models and overriding parameters, see the [benchmark workbench](benchmark/README.md); for earlier conclusions see the [results archive](benchmark/results/README.md).
@@ -113,13 +116,14 @@ Key conclusions as of 2026-12-07:
 
 ## Documentation
 
-> Documents under `docs/` are currently written in Chinese.
+English and Chinese guides are listed in the [documentation index](docs/README.md). Translation output currently supports Simplified Chinese only.
 
-- [Usage guide](docs/使用文档.md): consolidated commands, project configuration, cache and troubleshooting.
-- [PDF pipeline](docs/PDF流程.md): text extraction, scanned pages, figures and pagination.
-- [EPUB pipeline](docs/EPUB流程.md): OPF, navigation, code/formula/link protection and structural checks.
-- [Architecture and quality control](docs/流程与质量控制.md): shared modules, format adapters, tests and limitations.
-- [Sources and migration history](docs/来源与运行环境.md): origin of the two earlier efforts, runtime environment and weight inventory.
+- [Usage guide](docs/en/usage.md): consolidated commands, project configuration, cache and troubleshooting.
+- [PDF pipeline](docs/en/pdf.md): text extraction, scanned pages, figures and pagination.
+- [Markdown pipeline](docs/en/markdown.md): conservative text translation with protected code and links.
+- [EPUB pipeline](docs/en/epub.md): OPF, navigation, code/formula/link protection and structural checks.
+- [Architecture and quality control](docs/en/quality.md): shared modules, format adapters, tests and limitations.
+- [Sources and migration history](docs/en/runtime.md): origin of the two earlier efforts, runtime environment and weight inventory.
 - [Example projects](examples/README.md): how the two imported books are reused as format examples.
 - [Model benchmark](benchmark/README.md): reusable iterative evaluation of translation models; [results archive](benchmark/results/README.md).
 
@@ -158,9 +162,9 @@ make test
 # equivalent to: .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Tests use temporary PDF/EPUB files and a local fake model service; no real model is called. Large inputs, caches, outputs, binaries and `.venv` are ignored by Git; a backup must additionally include inputs, project configuration, cache, manual revisions, work and output, and offline operation also requires the model weights and runtime directories.
+Tests use temporary PDF/EPUB/Markdown files and a local fake model service; no real model is called. Large inputs, caches, outputs, binaries and `.venv` are ignored by Git; a backup must additionally include inputs, project configuration, cache, manual revisions, work and output, and offline operation also requires the model weights and runtime directories.
 
-Model weights are not stored in this repository. They live in the shared llama directory `../llama/models/` (inventory and sources in that directory's `MANIFEST.json`); this repository records official file names only, and the whole weight directory can be relocated with `LLAMA_MODELS_DIR`.
+Model weights are not stored in this repository. They live in `$LLAMA_HOME/models/` by default (a local `MANIFEST.json`, if present, records inventory and sources); this repository records official file names only, and the whole weight directory can be relocated with `LLAMA_MODELS_DIR`.
 
 ## Agent development and reuse
 

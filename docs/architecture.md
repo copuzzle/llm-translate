@@ -9,7 +9,7 @@ formats → project / rendering. Benchmark remains an independent experiment pac
 | booktranslate/project.py | Configuration, identity, manifests, cache and validation |
 | booktranslate/translation.py | Deduplication, bounded threads, retries, chunking, resume |
 | booktranslate/providers.py | HY completion and OpenAI-compatible chat HTTP adapters |
-| booktranslate/formats/ | PDF/EPUB prepare, build and structural audit |
+| booktranslate/formats/ | PDF/EPUB/Markdown prepare, build and structural audit |
 | booktranslate/rendering.py | Chrome PDF rendering |
 | benchmark/ | Registry, corpus, runner, metrics, blind judge, reports, memory |
 | benchmark/results/ | Versioned experimental evidence |

@@ -1,12 +1,13 @@
 **简体中文** | [English](README.md)
 
-# PDF / EPUB 书籍翻译工作台
+# PDF / EPUB / Markdown 翻译工作台
 
 本地简体中文书籍翻译流程，以及可复用的翻译模型评测工作台。翻译按**输入格式**组织：新书通过项目配置接入，共用模型调用、缓存、断点续跑和检查入口；评测用于比较不同模型的质量、延迟与内存，为选型提供依据。
 
 | 输入 | 工作方式 | 默认输出 |
 |---|---|---|
 | 有文字层的 PDF | 按页提取 → 翻译 → 中文排版 → 附原版图表页 | HTML + PDF |
+| Markdown | 保护代码和链接 → 逐行翻译 → 回填 | Markdown |
 | EPUB 2 / EPUB 3 | 发现 OPF 与阅读顺序 → 结构化提取 → 翻译 → 回填、保留资源 | EPUB，可选转换 PDF |
 
 扫描 PDF 会列为待 OCR 页，当前不包含自动整书 OCR。仅支持无加密、可解析的 EPUB；复杂版式仍需人工验证。现有两本书是配置与缓存复用示例，公共流程不依赖它们。
@@ -14,7 +15,7 @@
 ## 环境与安装
 
 - Python 3.11+，当前基线为 Python 3.13 / macOS ARM64。
-- 模型运行时与权重放在共享 llama 目录 `../llama/`，不在本仓库；默认运行时为 llama.cpp b13043。
+- 模型运行时与权重放在 `$LLAMA_HOME`（默认 `$HOME/Documents/ChatGPT/llama`），不在本仓库；默认运行时为 llama.cpp b13043。
 - PDF 排版依赖本机 Chrome；EPUB 转 PDF 依赖 Calibre；图内 OCR 辅助依赖 macOS Swift / Vision。
 
 ```bash
@@ -43,11 +44,11 @@ tar -xzf "$LLAMA_HOME/runtime/llama-b13043-bin-macos-arm64.tar.gz" \
 
 ## 快速开始
 
-先启动书籍翻译的默认模型 Hy-MT3-7B（`:18266`）：
+先按[来源与运行环境](docs/来源与运行环境.md)下载 GGUF 权重，再启动书籍翻译的默认模型 Hy-MT3-7B（`:18266`）：
 
 ```bash
 ./scripts/model_ctl.sh start hy-mt3-7b
-# 旧入口仍兼容：./scripts/start_model.sh
+# scripts/start_model.sh 用于独立的旧 HY-MT1.5 completion 服务
 ```
 
 另一个终端：
@@ -77,8 +78,8 @@ make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口
 
 | key | 角色 | 请求形态 | 端口 |
 |---|---|---|---|
-| `hy-mt1.5-1.8b` | 书籍翻译默认模型 | `completion` | 18265 |
-| `hy-mt3-7b` | 评测候选，质量最佳 | `chat` | 18266 |
+| `hy-mt1.5-1.8b` | 旧 completion 基线 | `completion` | 18265 |
+| `hy-mt3-7b` | 书籍翻译默认模型 | `chat` | 18266 |
 | `hy-mt3-1.8b` | 同规模对照 | `chat` | 18268 |
 | `qwen3.5-9b-judge` | 盲评裁判（默认） | `judge` / chat | 18267 |
 
@@ -86,7 +87,7 @@ make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口
 
 ⚠️ 一次只启动需要的服务。M2 Pro / 32GB 上同时常驻多个大模型会耗尽 Metal 显存，推理时报 `Compute error`（日志中为 `Insufficient Memory`），容易被误判成模型损坏。启动全部模型时用 `make model-up` 前先确认内存。
 
-权重统一存放在 `../llama/models/`（官方文件名，清单见该目录 `MANIFEST.json`）；运行时在 `../llama/runtime/llama-b13043/`。可用 `LLAMA_HOME`、`LLAMA_SERVER`、`LLAMA_MODELS_DIR` 覆盖路径，详见[来源与运行环境](docs/来源与运行环境.md)。
+权重统一存放在 `$LLAMA_HOME/models/`（保持上游文件名；本机可用 `MANIFEST.json` 记录清单）；运行时在 `$LLAMA_HOME/runtime/llama-b13043/`。可用 `LLAMA_HOME`、`LLAMA_SERVER`、`LLAMA_MODELS_DIR` 覆盖路径，详见[来源与运行环境](docs/来源与运行环境.md)。
 
 ## 模型评测
 
@@ -97,14 +98,16 @@ make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口
 ./scripts/model_ctl.sh start hy-mt3-7b
 
 .venv/bin/python -m benchmark run hy-mt1.5-1.8b hy-mt3-7b \
-  --out benchmark/results/<run>/results.json
+  --out benchmark/results/my-run/results.json
+./scripts/model_ctl.sh stop hy-mt1.5-1.8b
+./scripts/model_ctl.sh stop hy-mt3-7b
+./scripts/model_ctl.sh start qwen3.5-9b-judge
 .venv/bin/python -m benchmark judge hy-mt1.5-1.8b hy-mt3-7b \
-  --results benchmark/results/<run>/results.json
-.venv/bin/python -m benchmark report benchmark/results/<run>/results.json
-./scripts/model_ctl.sh mem hy-mt1.5-1.8b hy-mt3-7b
+  --results benchmark/results/my-run/results.json
+.venv/bin/python -m benchmark report benchmark/results/my-run/results.json
 ```
 
-完整流程、新增模型接入和参数覆盖见[评测工作台](benchmark/README.md)，历史结论见[结果归档](benchmark/results/README.md)。
+完整流程、新增模型接入和参数覆盖见[评测工作台](benchmark/README.zh-CN.md)，历史结论见[结果归档](benchmark/results/README.zh-CN.md)。
 
 2026-12-07 的主要结论：
 
@@ -113,15 +116,16 @@ make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口
 
 ## 文档
 
-> `docs/` 下的文档目前为中文。
+中英文指南见[文档索引](docs/README.zh-CN.md)。翻译输出目前仅支持简体中文。
 
 - [使用文档](docs/使用文档.md)：统一命令、项目配置、缓存和排错。
 - [PDF 流程](docs/PDF流程.md)：文字提取、扫描页处理、图表与分页。
+- [Markdown 流程](docs/Markdown流程.md)：保守逐行翻译、代码与链接保护。
 - [EPUB 流程](docs/EPUB流程.md)：OPF、导航、代码/公式/链接保护与结构检查。
 - [架构与质量控制](docs/流程与质量控制.md)：公共模块、格式适配器、测试和限制。
 - [历史来源与迁移](docs/来源与运行环境.md)：两次原实践的来源、运行环境和权重清单。
-- [示例项目](examples/README.md)：迁入的两本书如何作为格式实例复用。
-- [模型评测](benchmark/README.md)：可复用的翻译模型迭代评测；[结果归档](benchmark/results/README.md)。
+- [示例项目](examples/README.zh-CN.md)：迁入的两本书如何作为格式实例复用。
+- [模型评测](benchmark/README.zh-CN.md)：可复用的翻译模型迭代评测；[结果归档](benchmark/results/README.zh-CN.md)。
 
 ## 项目结构
 
@@ -158,9 +162,9 @@ make test
 # 等价于：.venv/bin/python -m unittest discover -s tests -v
 ```
 
-测试使用临时生成的 PDF/EPUB 和本地假模型服务，不调用真实模型。大型输入、缓存、输出、二进制及 `.venv` 被 Git 忽略；备份时需另外包含输入、项目配置、cache、人工修订、work 和 output，离线运行还需保存模型权重与运行时目录。
+测试使用临时生成的 PDF/EPUB/Markdown 和本地假模型服务，不调用真实模型。大型输入、缓存、输出、二进制及 `.venv` 被 Git 忽略；备份时需另外包含输入、项目配置、cache、人工修订、work 和 output，离线运行还需保存模型权重与运行时目录。
 
-模型权重不放在本仓库，统一存在共享的 llama 目录 `../llama/models/`（清单与来源见该目录 `MANIFEST.json`）；本仓库只登记官方文件名，可用 `LLAMA_MODELS_DIR` 整体搬迁权重目录。
+模型权重不放在本仓库，统一存在共享的 llama 目录 `$LLAMA_HOME/models/`（本机可用 `MANIFEST.json` 记录清单与来源）；本仓库只登记官方文件名，可用 `LLAMA_MODELS_DIR` 整体搬迁权重目录。
 
 ## Agent 开发与复用
 

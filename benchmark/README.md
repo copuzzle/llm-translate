@@ -1,68 +1,50 @@
-# 模型评测工作台（benchmark）
+[简体中文](README.zh-CN.md) | **English**
 
-可复用的翻译模型迭代评测工具：语料固定、配置驱动、盲评消除位置偏差、结果+内存归档。
+# Translation model benchmark
 
-## 快速开始
+Run from the repository root after [installing the runtime and weights](../docs/en/runtime.md).
+Use the checked-in corpus/testset.jsonl: 40 technical English segments (16 short,
+16 medium, 8 long) with human-revised Chinese references. Rebuilding the corpus
+requires local books/* caches and is not necessary for a fresh clone.
 
 ```bash
-# 0) 启动被测模型（注册表在 models.json）
 ./scripts/model_ctl.sh start hy-mt1.5-1.8b
 ./scripts/model_ctl.sh start hy-mt3-7b
-
-# 1) 重建语料（从 books/*/cache 抽样，seed 固定可复现）
-.venv/bin/python -m benchmark corpus
-
-# 2) 跑译文 + 延迟
-.venv/bin/python -m benchmark run hy-mt1.5-1.8b hy-mt3-7b --out benchmark/results/<run>/results.json
-
-# 3) 盲评（中性裁判，两轮交换顺序，只统计一致偏好）
-.venv/bin/python -m benchmark judge hy-mt1.5-1.8b hy-mt3-7b --results benchmark/results/<run>/results.json
-
-# 4) 汇总报告
-.venv/bin/python -m benchmark report benchmark/results/<run>/results.json
-
-# 5) 记录内存
-.venv/bin/python -m benchmark mem hy-mt1.5-1.8b hy-mt3-7b
+.venv/bin/python -m benchmark run hy-mt1.5-1.8b hy-mt3-7b --out benchmark/results/my-run/results.json
+./scripts/model_ctl.sh stop hy-mt1.5-1.8b
+./scripts/model_ctl.sh stop hy-mt3-7b
+./scripts/model_ctl.sh start qwen3.5-9b-judge
+.venv/bin/python -m benchmark judge hy-mt1.5-1.8b hy-mt3-7b --results benchmark/results/my-run/results.json
+.venv/bin/python -m benchmark report benchmark/results/my-run/results.json
 ```
 
-## 接入一个新模型（迭代新模型时只做这三步）
+Start only services that fit available memory. model_ctl mem or benchmark mem
+measures running translators before stopping them; macOS vmmap footprint and RSS
+are platform-specific, not model-file sizes. make model-up without MODEL starts
+multiple services. Use a new run directory to preserve historical evidence.
 
-1. 把权重放进共享 llama 目录 `../llama/models/`（**保持上游官方文件名**），在 `models.json` 增加一项
-   （label/gguf/port/context/kind/params）；`gguf` 只写文件名，目录由 `LLAMA_MODELS_DIR` 决定。
-2. `./scripts/model_ctl.sh start <新key>` 启动。
-3. 跑上面第 2–4 步，与基线（如 `hy-mt1.5-1.8b`）对比。
+## Add a model
 
-国内从 ModelScope 下载（比 HF 快，支持断点续传）：
+1. Obtain licensed GGUF weights, keep the upstream filename and record source/hash.
+2. Add label, gguf, port, context, slots, kind and params to models.json; start with model_ctl.
+3. Compare against a baseline using run, judge and report in a fresh result directory.
 
-```bash
-cd ~/Documents/ChatGPT/llama/models
-curl -L -C - -o Qwen3.5-9B-Q5_K_M.gguf \
-  https://modelscope.cn/models/unsloth/Qwen3.5-9B-GGUF/resolve/master/Qwen3.5-9B-Q5_K_M.gguf
-shasum -a 256 Qwen3.5-9B-Q5_K_M.gguf   # 与站点 X-Linked-Etag 对照
-```
+completion uses native HY prompts; chat uses /v1/chat/completions; judge uses chat
+through judge.py. The default judge is Qwen3.5-9B Q5_K_M with
+chat_template_kwargs.enable_thinking=false. Temperature variants share ports and
+weights with their base models. Stop one before starting the other.
 
-`kind` 有两种请求形态：
-- `completion`：原始 prompt（HY-MT1.5 的 `<|hy_User|>…<|hy_Assistant|>` 原生格式）
-- `chat`：`/v1/chat/completions`（Hy-MT3 等 chat 模板模型）
-- `judge`：同样是 chat 请求，但走 `/v1/chat/completions` 且由 `benchmark/judge.py` 调用。
-  思考开关写在注册表里：老 Qwen3 用 `"no_think": true`（prompt 末尾加 `/no_think`），
-  Qwen3.5+ 用 `"chat_template_kwargs": {"enable_thinking": false}`（走 chat 模板参数）。
+## Interpretation
 
-## 评测方法要点
+Blind judging randomizes A/B and swaps order across two rounds; only consistent
+preferences count as wins. This reduces position bias but does not eliminate judge
+bias or prove human-level translation quality. chrF, charBLEU, terminology retention,
+length ratio and latency are supplementary. References derived from revised older
+model outputs bias overlap metrics; legitimate Chinese expansions of abbreviations
+can be counted as terminology losses. Compare hardware, runtime, sampling and judge
+identity before comparing runs. Benchmarks do not establish document acceptance.
 
-⚠️ **一次只跑必要的 server**：M2 Pro / 32GB 上同时常驻 5 个大模型会耗尽 Metal 显存，
-推理时报 `Compute error`（日志里是 `Insufficient Memory`），容易误判成模型损坏。
-`make model-up` 会启全部，内存不够时用 `MODEL=<key>` 单个启。
-
-- **语料**：40 段技术英文 + 人工参考，`corpus/testset.jsonl`（可 `--seed` 重建）。
-- **指标**：chrF / charBLEU / 术语保留 / 长度比 / 延迟。
-  ⚠️ 参考译文来自旧模型修订版，chrF/BLEU 有系统性偏差；术语保留把"LLM→大语言模型"
-  合法翻译计为丢失。**以盲评（judge）为主要判据，其余仅供记录。**
-- **盲评**：中性裁判（默认 Qwen3.5-9B，Q5_K_M，关闭思考）对 A/B 随机排序判优劣，两轮交换顺序，
-  只统计两轮都偏好同一模型的"一致胜出"，消除位置偏差。旧裁判 Qwen3-8B 仍保留在注册表
-  （`qwen3-8b-judge`），需要复现历史结论时用 `--judge qwen3-8b-judge`。
-
-## 结果归档
-
-每次评测在 `results/<run-id>/` 下保存 `results.json`（逐段译文+延迟）、
-`judge_verdicts.json`（盲评明细）、`summary.json`（汇总）。历史结论见 `results/README.md`。
+Each results/<run>/ directory holds results.json, judge_verdicts.json and summary.json.
+See the [results archive](results/README.md), [CLI help](../README.md#model-benchmark)
+and [usage guide](../docs/en/usage.md). For optional corpus regeneration with local
+source caches run `.venv/bin/python -m benchmark corpus`; it changes the corpus.

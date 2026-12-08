@@ -1,3 +1,5 @@
+[English](en/pdf.md) | [文档索引](README.zh-CN.md)
+
 # PDF 输入流程
 
 ## 适用范围

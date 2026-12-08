@@ -24,7 +24,8 @@ def model(name):
 
 
 def models_dir():
-    return Path(os.environ.get('LLAMA_MODELS_DIR') or DEFAULT_MODELS_DIR).expanduser()
+    home = Path(os.environ.get('LLAMA_HOME') or DEFAULT_MODELS_DIR.parent).expanduser()
+    return Path(os.environ.get('LLAMA_MODELS_DIR') or home / 'models').expanduser()
 
 
 def resolve_gguf(path):

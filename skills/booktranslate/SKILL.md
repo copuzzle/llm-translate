@@ -1,6 +1,6 @@
 ---
 name: booktranslate
-description: Translate PDF or EPUB books into Simplified Chinese using a resumable parallel CLI and configured local or remote HTTP models.
+description: Translate PDF, EPUB or Markdown documents into Simplified Chinese using a resumable parallel CLI and configured local or remote HTTP models.
 ---
 
 Use an installed `booktranslate` command, or run `python -m booktranslate` from

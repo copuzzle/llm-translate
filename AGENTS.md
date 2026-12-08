@@ -3,6 +3,8 @@
 Read README.md (English) or README.zh-CN.md (Chinese), docs/architecture.md and
 docs/specs/translation.md before editing. Keep both READMEs in sync when user-facing
 behaviour changes.
+Keep current user guides accessible in English and Simplified Chinese through
+docs/README.md and docs/README.zh-CN.md. Preserve original archival evidence.
 Use docs/plans/ for plans and verification evidence for changes spanning modules.
 
 - Document formats own extraction, assembly and structural audit only.

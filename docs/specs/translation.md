@@ -66,3 +66,15 @@ Default update: new projects and `text` use chat / hy-mt3-7b at
 http://127.0.0.1:18266/v1/chat/completions (temperature 0.7, top_p 0.6).
 Explicit kind always wins. Legacy projects without kind whose configured URL
 ends in /completion retain completion protocol. Existing caches are unchanged.
+
+## Documentation and local runtime paths
+
+Current user documentation has English and Simplified Chinese entry points at
+docs/README.md and docs/README.zh-CN.md. UI/help language does not change the
+translation target: only zh-CN output is implemented.
+
+The model launcher uses LLAMA_SERVER or LLAMA_HOME/runtime/llama-b13043/llama-server.
+Registry weights resolve via LLAMA_MODELS_DIR, then LLAMA_HOME/models, then the
+existing default $HOME/Documents/ChatGPT/llama/models. Absolute GGUF paths remain
+absolute. The launcher creates runtime/logs on first start. No live or paid model
+calls are required by the test suite.

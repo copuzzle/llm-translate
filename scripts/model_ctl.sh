@@ -23,6 +23,7 @@ cmd_start() {
   if lsof -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
     echo "$m already running on :$port"; exit 0
   fi
+  mkdir -p "$ROOT/runtime/logs"
   echo "starting $m on :$port (ctx=$ctx slots=$np)"
   nohup "$LLAMA_SERVER" -m "$g" --host 127.0.0.1 --port "$port" -c "$ctx" -np "$np" \
     > "$ROOT/runtime/logs/$m.log" 2>&1 &
