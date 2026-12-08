@@ -15,7 +15,7 @@ class TextCLITests(unittest.TestCase):
             truncated = False
             def do_POST(self):
                 requests.append(json.loads(self.rfile.read(int(self.headers['Content-Length']))))
-                body = json.dumps(dict(content='你好，世界！', stopped_limit=self.truncated)).encode()
+                body = json.dumps({'choices': [{'message': {'content': '你好，世界！'}, 'finish_reason': 'length' if self.truncated else 'stop'}]}).encode()
                 self.send_response(200); self.end_headers(); self.wfile.write(body)
             def log_message(self, *args): pass
         server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
@@ -23,12 +23,13 @@ class TextCLITests(unittest.TestCase):
         def run(text, *extra):
             out, err = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                code = main(['text', text, '--url', f'http://127.0.0.1:{server.server_port}/completion', *extra])
+                code = main(['text', text, '--url', f'http://127.0.0.1:{server.server_port}/v1/chat/completions', *extra])
             return code, out.getvalue(), err.getvalue()
         try:
             code, out, err = run('Hello world!')
             self.assertEqual((code, out, err), (0, '你好，世界！\n', ''))
-            self.assertIn('Hello world!', requests[0]['prompt'])
+            self.assertIn('Hello world!', requests[0]['messages'][0]['content'])
+            self.assertEqual(requests[0]['model'], 'hy-mt3-7b')
             code, out, _ = run('Hello', '--json')
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(out), {'translation': '你好，世界！'})
@@ -38,6 +39,6 @@ class TextCLITests(unittest.TestCase):
             Handler.truncated = True
             code, out, err = run('Hello')
             self.assertEqual(code, 2); self.assertEqual(out, '')
-            self.assertIn('truncated', err)
+            self.assertIn('incomplete', err)
         finally:
             server.shutdown(); server.server_close(); thread.join()

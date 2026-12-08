@@ -92,7 +92,7 @@ class WorkflowTests(unittest.TestCase):
         server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
         try:
-            config=p.config;config['model']['url']=f'http://127.0.0.1:{server.server_port}/completion'
+            config=p.config;config['model']['kind']='completion';config['model']['url']=f'http://127.0.0.1:{server.server_port}/completion'
             config['model']['retries']=1
             write_json(p.config_path,config)
             self.assertEqual(self.run_cli('translate',p.config_path,'--limit','1'),0)

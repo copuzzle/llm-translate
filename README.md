@@ -24,10 +24,10 @@ make setup
 
 ## 快速开始
 
-先启动书籍翻译的默认模型 HY-MT1.5-1.8B（`:18265`）：
+先启动书籍翻译的默认模型 Hy-MT3-7B（`:18266`）：
 
 ```bash
-./scripts/model_ctl.sh start hy-mt1.5-1.8b
+./scripts/model_ctl.sh start hy-mt3-7b
 # 旧入口仍兼容：./scripts/start_model.sh
 ```
 
@@ -75,7 +75,7 @@ make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口
 评测语料固定为 40 段技术英文（16 短 / 16 中 / 8 长，附人工参考），以盲评为主要判据：中性裁判对 A/B 随机排序，两轮交换顺序，只统计两轮偏好一致的“一致胜出”。chrF / charBLEU / 术语保留只作记录——参考译文来自旧模型修订版，指标存在系统性偏差。
 
 ```bash
-./scripts/model_ctl.sh start hy-mt1.5-1.8b
+./scripts/model_ctl.sh start hy-mt3-7b
 ./scripts/model_ctl.sh start hy-mt3-7b
 
 .venv/bin/python -m benchmark run hy-mt1.5-1.8b hy-mt3-7b \
@@ -93,7 +93,7 @@ make model-up MODEL=hy-mt3-7b          # 只启动一个（Makefile 等价入口
 - **Hy-MT3-7B 明显优于 HY-MT1.5-1.8B**：旧裁判 Qwen3-8B 下 18:8，新裁判 Qwen3.5-9B 下 24:5，两轮方向一致；延迟仍在秒级。
 - **同规模换代不足以单独替换**：旧裁判下 Hy-MT3-1.8B 对 HY-MT1.5-1.8B 为 12:14，另有 12 段两轮不一致，基本打平。
 - **裁判已从 Qwen3-8B 升级为 Qwen3.5-9B**；不同裁判下的胜负数不可直接跨表比较。
-- 书籍翻译流程目前仍发送 HY-MT1.5 原生 `/completion` 提示格式。切换到 Hy-MT3 的 chat 模板需要同时修改请求格式和采样参数，尚未设为默认。
+- 翻译默认使用 Hy-MT3-7B chat；旧项目中明确配置的 completion URL 仍可兼容。
 
 ## 文档
 
@@ -150,7 +150,7 @@ make test
 行为约定见[翻译规格](docs/specs/translation.md)。其他 Agent 可加载
 [booktranslate skill](skills/booktranslate/SKILL.md)，通过安装后的 CLI 调用。
 `model.kind: "chat"` 可接 OpenAI-compatible 服务，同时配置 `url` 和 `name`；
-默认 completion 保持兼容。`TRANSLATE_WORKERS` 控制单次命令内并行度。
+默认使用 chat / hy-mt3-7b；显式 completion 配置保持兼容。`TRANSLATE_WORKERS` 控制单次命令内并行度。
 切换模型时使用独立 cache；同一项目不支持多进程并发写入。
 
 ## 翻译指定 Markdown 文件

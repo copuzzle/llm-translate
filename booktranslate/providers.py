@@ -7,7 +7,7 @@ import urllib.request
 class HTTPTranslator:
     def __init__(self, config):
         self.config = config
-        self.kind = config.get('kind', 'completion')
+        self.kind = config.get('kind', 'completion' if config.get('url', '').rstrip('/').endswith('/completion') else 'chat')
         if self.kind not in {'completion', 'chat'}:
             raise ValueError('model.kind must be completion or chat')
         default = ('http://127.0.0.1:18265/completion' if self.kind == 'completion'
@@ -16,13 +16,13 @@ class HTTPTranslator:
 
     def complete(self, instruction, text):
         cfg = self.config
-        params = dict(temperature=cfg.get('temperature', 0.15), top_p=cfg.get('top_p', 0.75))
+        params = dict(temperature=cfg.get('temperature', 0.7 if self.kind == 'chat' else 0.15), top_p=cfg.get('top_p', 0.6 if self.kind == 'chat' else 0.75))
         if self.kind == 'completion':
             body = dict(prompt='<｜hy_User｜>'+instruction+'\n\n'+text+'<｜hy_Assistant｜>',
                         n_predict=cfg.get('max_tokens', 2500), top_k=20,
                         repeat_penalty=1.05, cache_prompt=True, **params)
         else:
-            body = dict(model=cfg.get('name', 'default'),
+            body = dict(model=cfg.get('name', 'hy-mt3-7b'),
                         messages=[dict(role='user', content=instruction+'\n\n'+text)],
                         max_tokens=cfg.get('max_tokens', 2500), **params)
         headers = {'Content-Type': 'application/json'}

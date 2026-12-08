@@ -32,3 +32,6 @@ remain unchanged; review complex Markdown manually (conservative line mode).
 For one sentence use `booktranslate text "Hello world" --json` without a project.
 Use --kind chat --url URL --model NAME for a chat service. Plain text is default;
 --json returns a translation field. No cache or project files are written.
+
+Default sentence and new-project model: chat / hy-mt3-7b, localhost port 18266.
+Start it with `./scripts/model_ctl.sh start hy-mt3-7b` when using local services.

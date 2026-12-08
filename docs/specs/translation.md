@@ -61,3 +61,8 @@ project files/cache. Default stdout is plain translation; --json emits an object
 with translation. Empty input, invalid timeout, HTTP/provider errors, truncation
 and invalid placeholder output return 2 with stderr diagnostics and no stdout.
 Existing environment URL/credential behavior applies. One request, no retries.
+
+Default update: new projects and `text` use chat / hy-mt3-7b at
+http://127.0.0.1:18266/v1/chat/completions (temperature 0.7, top_p 0.6).
+Explicit kind always wins. Legacy projects without kind whose configured URL
+ends in /completion retain completion protocol. Existing caches are unchanged.

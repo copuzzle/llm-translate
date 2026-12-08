@@ -15,7 +15,7 @@ def main(argv=None):
     sub=parser.add_subparsers(dest='command',required=True)
     sentence=sub.add_parser('text', help='Translate a sentence without creating a project')
     sentence.add_argument('text')
-    sentence.add_argument('--kind', choices=['completion', 'chat'], default='completion')
+    sentence.add_argument('--kind', choices=['completion', 'chat'], default='chat')
     sentence.add_argument('--url')
     sentence.add_argument('--model', dest='model_name')
     sentence.add_argument('--timeout', type=float, default=360)
