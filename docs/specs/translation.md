@@ -52,3 +52,12 @@ untranslated. Full CommonMark/GFM parsing, HTML blocks and math are not supporte
 Build rejects missing translations and introduced newlines. Preview retains
 untranslated lines. Output is translated.md (preview.md for preview). Audit
 compares the file with protected assembly; it does not assess semantic quality.
+
+## Sentence command
+
+`text TEXT [--kind completion|chat] [--url URL] [--model NAME]
+[--timeout SECONDS] [--json]` translates directly to Simplified Chinese without
+project files/cache. Default stdout is plain translation; --json emits an object
+with translation. Empty input, invalid timeout, HTTP/provider errors, truncation
+and invalid placeholder output return 2 with stderr diagnostics and no stdout.
+Existing environment URL/credential behavior applies. One request, no retries.

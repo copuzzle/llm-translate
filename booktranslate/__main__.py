@@ -13,6 +13,13 @@ def adapter(project):return importlib.import_module('booktranslate.formats.'+pro
 def main(argv=None):
     parser=argparse.ArgumentParser(description='PDF / EPUB / Markdown book translation workflows')
     sub=parser.add_subparsers(dest='command',required=True)
+    sentence=sub.add_parser('text', help='Translate a sentence without creating a project')
+    sentence.add_argument('text')
+    sentence.add_argument('--kind', choices=['completion', 'chat'], default='completion')
+    sentence.add_argument('--url')
+    sentence.add_argument('--model', dest='model_name')
+    sentence.add_argument('--timeout', type=float, default=360)
+    sentence.add_argument('--json', action='store_true', help='Emit a JSON object instead of plain text')
     init=sub.add_parser('init',help='Create a project from a PDF, EPUB or Markdown; source remains at its original path')
     init.add_argument('source');init.add_argument('--project',required=True);init.add_argument('--title')
     for name in ['prepare','translate','build','audit','status','import-cache','export-pdf']:
@@ -22,6 +29,15 @@ def main(argv=None):
         if name=='import-cache':command.add_argument('--from',dest='origin',required=True)
     args=parser.parse_args(argv)
     try:
+        if args.command=='text':
+            from .translation import translate_text
+            cfg = dict(kind=args.kind, timeout=args.timeout)
+            if args.url: cfg['url'] = args.url
+            if args.model_name: cfg['name'] = args.model_name
+            if args.timeout <= 0: raise ValueError('timeout must be positive')
+            translated = translate_text(args.text, cfg)
+            print(json.dumps({'translation': translated}, ensure_ascii=False) if args.json else translated)
+            return 0
         if args.command=='init':
             source=Path(args.source).resolve()
             if not source.is_file():raise ValueError(f'Source does not exist: {source}')

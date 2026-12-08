@@ -170,3 +170,18 @@ python -m booktranslate audit projects/article/project.json
 Markdown 使用保守的逐行模式，保留代码围栏、缩进代码、文件头 YAML、行内代码、
 链接整体（包括标签）、HTML 标签和 URL。标题与列表前缀保留；复杂嵌套、表格、
 HTML 块和数学公式尚无完整语法级保证，需人工检查。模型引入换行会阻止构建。
+
+## 直接翻译一句话
+
+无需创建项目（先启动对应模型服务）：
+
+```bash
+.venv/bin/python -m booktranslate text "Hello, world!"
+# OpenAI-compatible chat 服务
+.venv/bin/python -m booktranslate text "How does this work?" --kind chat --url http://127.0.0.1:18266/v1/chat/completions --model hy-mt3-7b
+# Agent 获取 JSON
+.venv/bin/python -m booktranslate text "Hello!" --json
+```
+
+默认 stdout 仅输出简体中文译文；`--json` 输出 `{"translation":"…"}`。
+支持 `--timeout`（秒）、`TRANSLATE_URL` 及既有凭据环境变量；不创建缓存或项目文件。

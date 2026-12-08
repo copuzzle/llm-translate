@@ -28,3 +28,7 @@ See docs/specs/translation.md and docs/architecture.md in the source repository.
 Markdown: the same init/prepare/translate/build/audit commands accept a specified
 `.md` or `.markdown` file. Output is `output/translated.md`. Inline link labels
 remain unchanged; review complex Markdown manually (conservative line mode).
+
+For one sentence use `booktranslate text "Hello world" --json` without a project.
+Use --kind chat --url URL --model NAME for a chat service. Plain text is default;
+--json returns a translation field. No cache or project files are written.
