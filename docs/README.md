@@ -24,3 +24,5 @@ Python 3.13 / macOS ARM64; other platforms require explicit tool paths and revie
 Historical documents under history/ and original benchmark run artifacts preserve
 original languages and identifiers. They are evidence, not current installation
 instructions. Implementation plans and checks live in plans/.
+
+- [Single-image OCR on macOS](../README.md#recognize-text-in-one-image-on-macos)

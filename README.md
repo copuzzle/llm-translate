@@ -208,3 +208,15 @@ No project needed (start the corresponding model service first):
 ```
 
 Stdout contains only the translation in the selected language (default zh-CN); `--json` prints `{"translation":"…"}`. `--timeout` (seconds), `TRANSLATE_URL` and the existing credential environment variables are supported; no cache or project files are created.
+
+## Recognize text in one image on macOS
+
+From the repository root, run the script with macOS Swift and Vision. It recognizes Simplified Chinese and English locally.
+
+```bash
+./scripts/ocr_image.swift "/path/to/image.png"
+./scripts/ocr_image.swift "/path/to/image.png" --json
+./scripts/ocr_image.swift "/path/to/image.png" --output result.json
+```
+
+The default prints plain text. JSON contains a `lines` array, which is empty when Vision finds no text. `--output` writes to a new file and rejects existing paths.

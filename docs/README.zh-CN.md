@@ -22,3 +22,5 @@ Python 3.13 / macOS ARM64；其他平台需明确配置应用路径并验证。
 
 history/ 和原始评测记录保留原语言及标识，用于追溯，不作为当前安装说明。
 实现计划和验证记录位于 plans/。
+
+- [macOS 单图 OCR](../README.zh-CN.md#在-macos-上识别单张图片)

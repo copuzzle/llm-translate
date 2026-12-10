@@ -212,3 +212,15 @@ HTML 块和数学公式尚无完整语法级保证，需人工检查。模型引
 
 stdout 仅输出所选目标语言的译文（默认 zh-CN）；`--json` 输出 `{"translation":"…"}`。
 支持 `--timeout`（秒）、`TRANSLATE_URL` 及既有凭据环境变量；不创建缓存或项目文件。
+
+## 在 macOS 上识别单张图片
+
+在仓库根目录运行脚本。它使用 macOS Swift 和 Vision 在本地识别简体中文和英文。
+
+```bash
+./scripts/ocr_image.swift "/path/to/image.png"
+./scripts/ocr_image.swift "/path/to/image.png" --json
+./scripts/ocr_image.swift "/path/to/image.png" --output result.json
+```
+
+默认在标准输出打印纯文本。JSON 包含 `lines` 数组，未检测到文字时为空。使用 `--output` 写入新文件，已有路径会报错。
